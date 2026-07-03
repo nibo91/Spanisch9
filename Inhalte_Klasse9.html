@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeopardy 9ab - apúntate 3 (U1-U4 + Gramática)</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: #10141F;
+    color: #FFFFFF;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { text-align: center; font-size: 26px; margin: 8px 0 4px; }
+  .sub { text-align: center; font-size: 14px; color: #9AA3B2; margin: 0 0 16px; }
+
+  .teams { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .team {
+    background-color: #1B2233; border-radius: 14px; padding: 12px 18px;
+    min-width: 220px; text-align: center;
+  }
+  .team input {
+    background-color: #10141F; color: #FFFFFF; border: 1px solid #2C3550;
+    border-radius: 8px; padding: 6px 8px; font-size: 16px; text-align: center;
+    font-family: system-ui, Arial, sans-serif; width: 170px;
+  }
+  .score { font-size: 34px; font-weight: bold; margin-top: 6px; }
+  .teamA .score { color: #2EC4B6; }
+  .teamB .score { color: #FF7F50; }
+
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .cathead {
+    border-radius: 12px; padding: 12px 6px; text-align: center;
+    font-weight: bold; font-size: 15px; color: #10141F; min-height: 56px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    border-radius: 12px; padding: 20px 6px; text-align: center;
+    font-size: 26px; font-weight: bold; cursor: pointer; color: #10141F;
+    border: none; font-family: system-ui, Arial, sans-serif;
+    transition: transform 0.05s ease;
+  }
+  .card:active { transform: scale(0.97); }
+  .card.used { background-color: #2A3045 !important; color: #59617A; cursor: default; }
+
+  .overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(5, 8, 15, 0.85);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+    z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background-color: #1B2233; border-radius: 18px; padding: 22px;
+    max-width: 760px; width: 100%; border-top: 8px solid #2EC4B6;
+  }
+  .modal .mcat { font-size: 15px; color: #9AA3B2; text-transform: uppercase; letter-spacing: 1px; }
+  .modal .mpts { font-size: 30px; font-weight: bold; margin: 2px 0 14px; }
+  .modal .mq { font-size: 22px; line-height: 1.4; margin-bottom: 16px; }
+  .modal .msol {
+    display: none; background-color: #10141F; border-radius: 12px;
+    padding: 14px 16px; font-size: 18px; line-height: 1.45; margin-bottom: 16px;
+    border-left: 4px solid #7AE582;
+  }
+  .modal .msol.show { display: block; }
+  .modal .msol b { color: #7AE582; }
+
+  .btn {
+    border: none; border-radius: 10px; padding: 12px 16px; font-size: 16px;
+    font-weight: bold; cursor: pointer; font-family: system-ui, Arial, sans-serif;
+  }
+  .btn-reveal { background-color: #FFD166; color: #10141F; width: 100%; font-size: 18px; }
+  .ptsgrid { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .ptsgrid.show { display: grid; }
+  .btn-aok { background-color: #2EC4B6; color: #10141F; }
+  .btn-ano { background-color: #14605a; color: #DFF6F2; }
+  .btn-bok { background-color: #FF7F50; color: #10141F; }
+  .btn-bno { background-color: #7a3b25; color: #FCE4D8; }
+  .modal .mclose { background-color: #2C3550; color: #FFFFFF; width: 100%; margin-top: 10px; }
+
+  .footer { text-align: center; margin-top: 22px; }
+  .btn-reset { background-color: #B388EB; color: #10141F; padding: 12px 28px; font-size: 16px; }
+
+  .confirm-modal {
+    background-color: #1B2233; border-radius: 18px; padding: 24px;
+    max-width: 420px; width: 100%; text-align: center; border-top: 8px solid #B388EB;
+  }
+  .confirm-modal p { font-size: 18px; margin: 0 0 20px; }
+  .confirm-btns { display: flex; gap: 12px; justify-content: center; }
+  .btn-yes { background-color: #FF7F50; color: #10141F; }
+  .btn-no { background-color: #2C3550; color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jeopardy &middot; Español 9ab</h1>
+  <p class="sub">apúntate 3 &middot; Unidades 1&ndash;4 + Gramática &middot; A2/B1 &middot; juego oral (respuestas habladas)</p>
+
+  <div class="teams">
+    <div class="team teamA">
+      <input id="nameA" type="text" value="Equipo A" maxlength="16">
+      <div class="score" id="scoreA">0</div>
+    </div>
+    <div class="team teamB">
+      <input id="nameB" type="text" value="Equipo B" maxlength="16">
+      <div class="score" id="scoreB">0</div>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="footer">
+    <button class="btn btn-reset" id="resetBtn" type="button">Reiniciar juego</button>
+  </div>
+</div>
+
+<!-- Frage-Popup -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="mcat" id="mCat"></div>
+    <div class="mpts" id="mPts"></div>
+    <div class="mq" id="mQ"></div>
+    <button class="btn btn-reveal" id="revealBtn" type="button">Mostrar respuesta</button>
+    <div class="msol" id="mSol"></div>
+    <div class="ptsgrid" id="ptsGrid">
+      <button class="btn btn-aok" id="bAok" type="button"></button>
+      <button class="btn btn-bok" id="bBok" type="button"></button>
+      <button class="btn btn-ano" id="bAno" type="button"></button>
+      <button class="btn btn-bno" id="bBno" type="button"></button>
+    </div>
+    <button class="btn mclose" id="closeBtn" type="button">Cerrar sin puntuar</button>
+  </div>
+</div>
+
+<!-- Eigener Reset-Bestätigungsdialog (kein confirm/alert) -->
+<div class="overlay" id="confirmOverlay">
+  <div class="confirm-modal">
+    <p>¿Reiniciar el juego? Se borran los puntos y las tarjetas.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-yes" id="confirmYes" type="button">Sí, reiniciar</button>
+      <button class="btn btn-no" id="confirmNo" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var COLORS = ["#2EC4B6", "#FF7F50", "#B388EB", "#7AE582", "#FFD166"];
+var POINTS = [100, 200, 300, 400, 500];
+
+var DATA = [
+  {
+    cat: "España: mar y montaña (U1)",
+    cells: [
+      {
+        q: "Di los cuatro puntos cardinales en español.",
+        sol: "<b>el norte, el sur, el este, el oeste.</b> También existen los intermedios: noreste, sureste, suroeste, noroeste."
+      },
+      {
+        q: "¿Qué es el Camino de Santiago y en qué ciudad termina?",
+        sol: "Es una famosa <b>ruta de peregrinación</b> (der Jakobsweg). Termina en <b>Santiago de Compostela</b>, la capital de Galicia, en el noroeste de España."
+      },
+      {
+        q: "Bilbao está en el norte de España. Di en qué región está y cómo cambió la ciudad de antes a ahora.",
+        sol: "Está en el <b>País Vasco</b>. <b>Antes era</b> una ciudad industrial con mucha contaminación; <b>ahora es</b> una ciudad moderna y turística."
+      },
+      {
+        q: "Completa con el demostrativo de lejanía: \"___ montañas del norte son muy altas.\" (aquel / aquella / aquellos / aquellas)",
+        sol: "<b>Aquellas montañas.</b> aquel/aquella/aquellos/aquellas indican algo lejano en el espacio o en el tiempo; \"montañas\" es femenino plural &rarr; <b>aquellas</b>."
+      },
+      {
+        q: "Imagina que viajas por el norte de España. Di 3 frases: por dónde vas, qué paisaje hay y qué quieres visitar.",
+        sol: "Respuesta libre. Ejemplo: <b>Voy por Galicia y el País Vasco. En el norte hay montañas, mar y pueblos verdes. Quiero visitar la catedral de Santiago y caminar una parte del Camino.</b>"
+      }
+    ]
+  },
+  {
+    cat: "La vida en familia (U2)",
+    cells: [
+      {
+        q: "Di tres tareas del hogar (Hausarbeiten) en español.",
+        sol: "Por ejemplo: <b>hacer la cama, poner la mesa, lavar los platos, pasar la aspiradora, sacar la basura, ordenar la habitación</b>. Tres correctas bastan."
+      },
+      {
+        q: "¿Qué significan \"estar de buen humor\" y \"estar de mal humor\"?",
+        sol: "<b>estar de buen humor</b> = gute Laune haben; <b>estar de mal humor</b> = schlechte Laune haben."
+      },
+      {
+        q: "En casa hay un conflicto por las tareas. Di tu opinión en 1 frase con \"creo que\" o \"para mí\".",
+        sol: "Respuesta libre. Ejemplo: <b>Creo que todos debemos ayudar en casa.</b> / <b>Para mí, no es justo que solo yo saque la basura.</b>"
+      },
+      {
+        q: "Tu hermano nunca ayuda en casa. Pídele ayuda de forma educada: di 2 frases.",
+        sol: "Respuesta libre. Ejemplo: <b>¿Puedes poner la mesa, por favor? No es justo que yo haga todo el trabajo.</b> Importante: petición cortés (¿puedes...?, por favor)."
+      },
+      {
+        q: "Cuenta cómo es la convivencia en tu familia: quién hace qué tareas y si hay discusiones. Di 3 frases.",
+        sol: "Respuesta libre. Ejemplo: <b>En mi familia todos ayudamos. Yo saco la basura y mi hermana lava los platos. A veces hay discusiones, pero normalmente estamos de buen humor.</b>"
+      }
+    ]
+  },
+  {
+    cat: "El intercambio (U3)",
+    cells: [
+      {
+        q: "Estás en un intercambio escolar. Di tres partes del programa (p. ej. la recogida...).",
+        sol: "Por ejemplo: <b>la recogida, la bienvenida, la entrega, una excursión guiada, la comida y la cena, un proyecto</b>. Tres correctas bastan."
+      },
+      {
+        q: "Recibes a tu pareja de intercambio en la estación. Dile 2 frases de bienvenida.",
+        sol: "Respuesta libre. Ejemplo: <b>¡Hola, bienvenido! ¿Qué tal el viaje? Me alegro mucho de conocerte.</b>"
+      },
+      {
+        q: "En el intercambio hacéis un proyecto ecológico. Di qué hacéis (2 ejemplos).",
+        sol: "Respuesta libre. Ejemplo: <b>Plantamos árboles y recogemos basura en el parque. Así cuidamos el medio ambiente.</b>"
+      },
+      {
+        q: "Completa con la nacionalidad correcta: \"Mi amigo es ___ (Alemania) y mi pareja de intercambio es ___ (España).\"",
+        sol: "<b>Mi amigo es alemán y mi pareja de intercambio es española.</b> Las nacionalidades se escriben en minúscula y concuerdan: alemán/alemana, español/española."
+      },
+      {
+        q: "Cuenta un día de tu intercambio en indefinido: di adónde fuiste, qué hiciste y con quién. 3 frases.",
+        sol: "Respuesta libre. Ejemplo: <b>Fui al instituto con mi pareja de intercambio. Visitamos la ciudad y comimos tapas. Por la tarde plantamos árboles en un proyecto.</b>"
+      }
+    ]
+  },
+  {
+    cat: "América hispanohablante (U4)",
+    cells: [
+      {
+        q: "Di dos países de América Latina donde se habla español.",
+        sol: "Por ejemplo: <b>Argentina, México, Perú, Colombia, Chile, Panamá</b>. Dos correctos bastan."
+      },
+      {
+        q: "¿Cuál es la capital de Argentina y una comida típica de allí?",
+        sol: "La capital es <b>Buenos Aires</b>. Una comida típica: <b>la empanada</b> (también el asado)."
+      },
+      {
+        q: "En Argentina no usan \"tú\". ¿Qué palabra usan y cómo se llama esa variante del español?",
+        sol: "Usan <b>vos</b> (el voseo). Es el <b>español rioplatense</b>, típico de Argentina y Uruguay."
+      },
+      {
+        q: "Explica en 1-2 frases qué influencias culturales hay en el Caribe y en Latinoamérica.",
+        sol: "Respuesta libre. Ejemplo: <b>En el Caribe hay una gran influencia africana que se refleja en la música y el baile. También hay influencia indígena y europea.</b>"
+      },
+      {
+        q: "Visitas Buenos Aires en julio (¡es invierno!). Cuenta 3 frases: qué tiempo hace, qué comes y qué te parece la ciudad.",
+        sol: "Respuesta libre. Ejemplo: <b>En julio es invierno y hace frío. Como empanadas y carne. Me parece que Buenos Aires es una ciudad con muy buena onda.</b>"
+      }
+    ]
+  },
+  {
+    cat: "Gramática en acción",
+    cells: [
+      {
+        q: "¿ser o estar? Completa: \"Mi amigo ___ argentino\" y \"Hoy yo ___ cansado.\"",
+        sol: "<b>Mi amigo es argentino</b> (característica) y <b>Hoy estoy cansado</b> (estado). <b>ser</b> = características fijas; <b>estar</b> = estados y situaciones."
+      },
+      {
+        q: "Di la forma del subjuntivo presente (yo) de estos verbos regulares: hablar, comer, vivir.",
+        sol: "<b>hable, coma, viva.</b> En el subjuntivo se \"cambia la vocal\": -ar &rarr; -e; -er/-ir &rarr; -a."
+      },
+      {
+        q: "Di el subjuntivo presente (yo/él) de estos verbos irregulares: ser, tener, hacer.",
+        sol: "<b>sea, tenga, haga.</b> Son irregulares: ser &rarr; sea, tener &rarr; tenga, hacer &rarr; haga (también: ir &rarr; vaya, haber &rarr; haya, estar &rarr; esté)."
+      },
+      {
+        q: "Completa con subjuntivo: \"Es importante que tú ___ (estudiar) más\" y \"No creo que él ___ (tener) razón.\"",
+        sol: "<b>Es importante que tú estudies más. No creo que él tenga razón.</b> Los disparadores \"es importante que\" y \"no creo que\" exigen subjuntivo."
+      },
+      {
+        q: "Da tu opinión sobre el medio ambiente usando un disparador de subjuntivo (es necesario / importante / mejor que...). Di 2 frases.",
+        sol: "Respuesta libre. Ejemplo: <b>Es necesario que cuidemos el planeta. Es mejor que no contaminemos el mar.</b> Importante: disparador + verbo en subjuntivo."
+      }
+    ]
+  }
+];
+
+var scoreA = 0;
+var scoreB = 0;
+var curCol = -1;
+var curRow = -1;
+var curCard = null;
+
+function el(id) { return document.getElementById(id); }
+
+function buildBoard() {
+  var board = el("board");
+  board.innerHTML = "";
+  var c, r;
+  for (c = 0; c < 5; c++) {
+    var head = document.createElement("div");
+    head.className = "cathead";
+    head.style.backgroundColor = COLORS[c];
+    head.textContent = DATA[c].cat;
+    board.appendChild(head);
+  }
+  for (r = 0; r < 5; r++) {
+    for (c = 0; c < 5; c++) {
+      var card = document.createElement("button");
+      card.className = "card";
+      card.type = "button";
+      card.style.backgroundColor = COLORS[c];
+      card.textContent = POINTS[r];
+      card.setAttribute("data-col", c);
+      card.setAttribute("data-row", r);
+      card.onclick = function () {
+        if (this.className.indexOf("used") !== -1) { return; }
+        openCard(parseInt(this.getAttribute("data-col"), 10), parseInt(this.getAttribute("data-row"), 10), this);
+      };
+      board.appendChild(card);
+    }
+  }
+}
+
+function openCard(col, row, cardEl) {
+  curCol = col;
+  curRow = row;
+  curCard = cardEl;
+  var item = DATA[col].cells[row];
+  el("mCat").textContent = DATA[col].cat;
+  el("mPts").textContent = POINTS[row] + " puntos";
+  el("mPts").style.color = COLORS[col];
+  el("modal").style.borderTopColor = COLORS[col];
+  el("mQ").textContent = item.q;
+  el("mSol").innerHTML = item.sol;
+  el("mSol").className = "msol";
+  el("ptsGrid").className = "ptsgrid";
+  el("revealBtn").style.display = "block";
+  updateBtnLabels();
+  el("overlay").className = "overlay show";
+}
+
+function updateBtnLabels() {
+  var pts = POINTS[curRow];
+  var a = el("nameA").value || "Equipo A";
+  var b = el("nameB").value || "Equipo B";
+  el("bAok").textContent = a + " correcto (+" + pts + ")";
+  el("bAno").textContent = a + " fallo (-" + pts + ")";
+  el("bBok").textContent = b + " correcto (+" + pts + ")";
+  el("bBno").textContent = b + " fallo (-" + pts + ")";
+}
+
+function revealAnswer() {
+  el("mSol").className = "msol show";
+  el("ptsGrid").className = "ptsgrid show";
+  el("revealBtn").style.display = "none";
+}
+
+function applyScore(team, correct) {
+  var pts = POINTS[curRow];
+  if (team === "A") {
+    scoreA = correct ? scoreA + pts : scoreA - pts;
+    if (scoreA < 0) { scoreA = 0; }
+  } else {
+    scoreB = correct ? scoreB + pts : scoreB - pts;
+    if (scoreB < 0) { scoreB = 0; }
+  }
+  el("scoreA").textContent = scoreA;
+  el("scoreB").textContent = scoreB;
+  markUsed();
+  closeOverlay();
+}
+
+function markUsed() {
+  if (curCard) { curCard.className = "card used"; }
+}
+
+function closeOverlay() {
+  el("overlay").className = "overlay";
+  curCard = null;
+}
+
+function doReset() {
+  scoreA = 0;
+  scoreB = 0;
+  el("scoreA").textContent = "0";
+  el("scoreB").textContent = "0";
+  buildBoard();
+  el("confirmOverlay").className = "overlay";
+}
+
+function init() {
+  buildBoard();
+  el("revealBtn").onclick = revealAnswer;
+  el("bAok").onclick = function () { applyScore("A", true); };
+  el("bAno").onclick = function () { applyScore("A", false); };
+  el("bBok").onclick = function () { applyScore("B", true); };
+  el("bBno").onclick = function () { applyScore("B", false); };
+  el("closeBtn").onclick = closeOverlay;
+  el("resetBtn").onclick = function () { el("confirmOverlay").className = "overlay show"; };
+  el("confirmYes").onclick = doReset;
+  el("confirmNo").onclick = function () { el("confirmOverlay").className = "overlay"; };
+  el("nameA").onchange = updateBtnLabels;
+  el("nameB").onchange = updateBtnLabels;
+}
+
+init();
+</script>
+</body>
+</html>
