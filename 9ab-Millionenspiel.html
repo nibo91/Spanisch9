@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millionenspiel - Español 9ab</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: #F2F4FF;
+    color: #232640;
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    min-height: 100%;
+  }
+  .hidden { display: none !important; }
+  .screen {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  /* ---------- Header ---------- */
+  .brand {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .brand h1 {
+    color: #3B3F8C;
+    font-size: 34px;
+    margin: 0 0 6px;
+    letter-spacing: 0.5px;
+  }
+  .brand p {
+    color: #4a4f75;
+    font-size: 16px;
+    margin: 0;
+  }
+
+  /* ---------- Start / End screens ---------- */
+  .card {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(59,63,140,0.15);
+    padding: 32px 36px;
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+  }
+  .card h2 {
+    color: #3B3F8C;
+    font-size: 24px;
+    margin-top: 0;
+  }
+  .rules {
+    text-align: left;
+    background-color: #F2F4FF;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .rules li { margin-bottom: 8px; line-height: 1.4; font-size: 16px; }
+  .bigbtn {
+    border: none;
+    border-radius: 14px;
+    padding: 16px 36px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #FFFFFF;
+    background-color: #00B4A2;
+    transition: transform 0.08s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 16px rgba(0,180,162,0.35);
+  }
+  .bigbtn:hover { transform: translateY(-2px); }
+  .bigbtn:active { transform: scale(0.97); }
+  .bigbtn.amber { background-color: #F5A623; box-shadow: 0 6px 16px rgba(245,166,35,0.35); }
+  .bigbtn.indigo { background-color: #3B3F8C; box-shadow: 0 6px 16px rgba(59,63,140,0.35); }
+
+  .final-amount {
+    font-size: 46px;
+    font-weight: 800;
+    color: #00B4A2;
+    margin: 14px 0;
+  }
+  .final-amount.lost { color: #E15554; }
+
+  /* ---------- Game layout ---------- */
+  .gamewrap {
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .main-col { flex: 1 1 640px; min-width: 320px; }
+  .ladder-col { flex: 0 0 230px; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .qcounter {
+    background-color: #3B3F8C;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .qprize {
+    background-color: #F5A623;
+    color: #232640;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .secured {
+    background-color: #FFFFFF;
+    border: 2px solid #00B4A2;
+    color: #00806f;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .jokerbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .jokerbtn {
+    flex: 1 1 150px;
+    background-color: #FFFFFF;
+    border: 2px solid #3B3F8C;
+    color: #3B3F8C;
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.08s ease;
+  }
+  .jokerbtn:hover { background-color: #eceeff; transform: translateY(-1px); }
+  .jokerbtn:disabled {
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
+    background-color: #e7e7ef;
+  }
+
+  .questionbox {
+    background-color: #FFFFFF;
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: 0 8px 22px rgba(59,63,140,0.12);
+    margin-bottom: 18px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+  .questionbox p {
+    font-size: 21px;
+    line-height: 1.45;
+    margin: 0;
+    color: #232640;
+    font-weight: 600;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .answerbtn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #FFFFFF;
+    border: 2px solid #cfd3ee;
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    color: #232640;
+    transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.08s ease;
+  }
+  .answerbtn:hover:not(:disabled) { border-color: #3B3F8C; transform: translateY(-1px); }
+  .answerbtn:disabled { cursor: default; }
+  .answerbtn .badge {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #3B3F8C;
+    color: #fff;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .answerbtn.selected {
+    border-color: #F5A623;
+    background-color: #FFF6E7;
+  }
+  .answerbtn.selected .badge { background-color: #F5A623; color: #232640; }
+  .answerbtn.correct {
+    border-color: #00B4A2;
+    background-color: #E1FBF7;
+  }
+  .answerbtn.correct .badge { background-color: #00B4A2; }
+  .answerbtn.wrong {
+    border-color: #E15554;
+    background-color: #FDE9E9;
+  }
+  .answerbtn.wrong .badge { background-color: #E15554; }
+  .answerbtn.removed {
+    visibility: hidden;
+  }
+
+  .confirmbar {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ---------- Ladder ---------- */
+  .ladder {
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 8px 22px rgba(59,63,140,0.12);
+  }
+  .ladder h3 {
+    margin: 2px 0 10px;
+    font-size: 15px;
+    color: #3B3F8C;
+    text-align: center;
+  }
+  .ladder-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #565a80;
+    margin-bottom: 3px;
+  }
+  .ladder-row .lvl { opacity: 0.75; }
+  .ladder-row.safety {
+    background-color: #FFF2DC;
+    color: #8a5a00;
+  }
+  .ladder-row.active {
+    background-color: #3B3F8C;
+    color: #ffffff;
+    transform: scale(1.04);
+  }
+  .ladder-row.done {
+    color: #00806f;
+  }
+
+  /* ---------- Overlay (feedback / joker) ---------- */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(35, 38, 64, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal {
+    background-color: #FFFFFF;
+    border-radius: 18px;
+    padding: 28px 30px;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+    animation: popin 0.18s ease;
+  }
+  @keyframes popin {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal.correct { border-top: 8px solid #00B4A2; }
+  .modal.wrong { border-top: 8px solid #E15554; }
+  .modal.info { border-top: 8px solid #F5A623; }
+  .modal h3 { margin-top: 0; font-size: 22px; }
+  .modal.correct h3 { color: #00806f; }
+  .modal.wrong h3 { color: #b13232; }
+  .modal p.explain {
+    background-color: #F2F4FF;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  /* vote bars */
+  .votebar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .votebar-label { flex: 0 0 26px; font-weight: 800; color: #3B3F8C; }
+  .votebar-track { flex: 1; background-color: #eceeff; border-radius: 8px; height: 22px; overflow: hidden; }
+  .votebar-fill { height: 100%; background-color: #00B4A2; border-radius: 8px 0 0 8px; transition: width 0.5s ease; }
+  .votebar-pct { flex: 0 0 42px; font-weight: 700; font-size: 14px; text-align: right; }
+
+  /* ---------- Confetti ---------- */
+  #confettiContainer {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    opacity: 0.9;
+    animation-name: confettifall;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+  }
+  @keyframes confettifall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(540deg); }
+  }
+  .win-amount {
+    font-size: 50px;
+    font-weight: 800;
+    color: #F5A623;
+    margin: 10px 0 4px;
+  }
+
+  @media (max-width: 760px) {
+    .answers { grid-template-columns: 1fr; }
+    .ladder-col { flex: 1 1 100%; order: -1; }
+    .ladder { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ladder h3 { flex: 1 1 100%; }
+    .ladder-row { flex: 1 1 30%; justify-content: center; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =============================================================
+     STARTSCREEN
+     ============================================================= -->
+<div class="screen" id="startScreen">
+  <div class="brand">
+    <h1>Millionenspiel</h1>
+    <p>Español 9ab &middot; Repaso del año &middot; apúntate 3 (U1&ndash;U4) + gramática</p>
+  </div>
+  <div class="card">
+    <h2>¿Cómo se juega?</h2>
+    <ul class="rules">
+      <li>15 preguntas con dificultad creciente. Cada pregunta tiene 4 respuestas (A&ndash;D), solo una es correcta.</li>
+      <li>Cada nivel tiene varias preguntas posibles: al empezar, el juego sortea una pregunta distinta por nivel. Así cada partida puede ser diferente.</li>
+      <li>Selecciona una respuesta y confírmala con el botón "Confirmar respuesta".</li>
+      <li>Si respondes mal, el juego termina y te quedas con el último nivel de seguridad alcanzado.</li>
+      <li>Niveles de seguridad: pregunta 5 (1.000 €) y pregunta 10 (32.000 €).</li>
+      <li>Tienes 3 comodines, cada uno se puede usar solo una vez: <strong>50:50</strong> (elimina dos respuestas incorrectas), <strong>Comodín de la clase</strong> (muestra una votación simulada) y <strong>Pista</strong> (una ayuda sin desvelar la solución).</li>
+      <li>Si respondes bien las 15 preguntas, ¡ganas el millón!</li>
+    </ul>
+    <button class="bigbtn" id="startBtn">Empezar el juego</button>
+  </div>
+</div>
+
+<!-- =============================================================
+     GAME SCREEN
+     ============================================================= -->
+<div class="screen hidden" id="gameScreen">
+  <div class="brand">
+    <h1 style="font-size:26px;">Millionenspiel</h1>
+  </div>
+  <div class="gamewrap">
+    <div class="main-col">
+      <div class="topbar">
+        <div class="qcounter" id="qCounter">Pregunta 1 / 15</div>
+        <div class="qprize" id="qPrize">100 €</div>
+        <div class="secured" id="securedBox">Asegurado: 0 €</div>
+      </div>
+
+      <div class="jokerbar">
+        <button class="jokerbtn" id="jokerFifty">50:50</button>
+        <button class="jokerbtn" id="jokerVote">👥 Comodín de la clase</button>
+        <button class="jokerbtn" id="jokerTip">💡 Pista</button>
+      </div>
+
+      <div class="questionbox">
+        <p id="questionText">...</p>
+      </div>
+
+      <div class="answers" id="answersBox">
+        <!-- Antwortbuttons werden per JS erzeugt -->
+      </div>
+
+      <div class="confirmbar">
+        <button class="bigbtn amber" id="confirmBtn" disabled>Confirmar respuesta</button>
+      </div>
+    </div>
+
+    <div class="ladder-col">
+      <div class="ladder" id="ladderBox">
+        <h3>Escalera de premios</h3>
+        <!-- Leiter wird per JS erzeugt -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================================
+     ENDSCREEN (Niederlage)
+     ============================================================= -->
+<div class="screen hidden" id="endScreen">
+  <div class="brand">
+    <h1>Fin del juego</h1>
+  </div>
+  <div class="card">
+    <h2 id="endHeadline">Respuesta incorrecta</h2>
+    <p id="endExplain" class="explain" style="text-align:left; background-color:#F2F4FF; border-radius:12px; padding:14px 16px;"></p>
+    <p>Te llevas:</p>
+    <div class="final-amount lost" id="endAmount">0 €</div>
+    <button class="bigbtn indigo" id="restartBtnEnd">Neu starten</button>
+  </div>
+</div>
+
+<!-- =============================================================
+     WINSCREEN (1.000.000 €)
+     ============================================================= -->
+<div class="screen hidden" id="winScreen">
+  <div id="confettiContainer"></div>
+  <div class="brand">
+    <h1>¡Felicidades!</h1>
+    <p>Has respondido correctamente las 15 preguntas</p>
+  </div>
+  <div class="card">
+    <h2>¡Eres el/la millonario/a de español!</h2>
+    <div class="win-amount">1.000.000 €</div>
+    <button class="bigbtn indigo" id="restartBtnWin">Neu starten</button>
+  </div>
+</div>
+
+<!-- =============================================================
+     FEEDBACK-OVERLAY (nach Antwortbestätigung)
+     ============================================================= -->
+<div class="overlay hidden" id="feedbackOverlay">
+  <div class="modal" id="feedbackModal">
+    <h3 id="feedbackTitle">...</h3>
+    <p class="explain" id="feedbackExplain">...</p>
+    <button class="bigbtn" id="feedbackContinueBtn">Seguir</button>
+  </div>
+</div>
+
+<!-- =============================================================
+     JOKER: Klassenjoker-Overlay
+     ============================================================= -->
+<div class="overlay hidden" id="voteOverlay">
+  <div class="modal info">
+    <h3>👥 Votación simulada de la clase</h3>
+    <div id="voteBars"></div>
+    <button class="bigbtn amber" id="voteCloseBtn">Cerrar</button>
+  </div>
+</div>
+
+<!-- =============================================================
+     JOKER: Tipp-Overlay
+     ============================================================= -->
+<div class="overlay hidden" id="tipOverlay">
+  <div class="modal info">
+    <h3>💡 Pista</h3>
+    <p class="explain" id="tipText">...</p>
+    <button class="bigbtn amber" id="tipCloseBtn">Cerrar</button>
+  </div>
+</div>
+
+<script>
+
+/* =====================================================================
+   FRAGEN-POOL
+   -----------------------------------------------------------------
+   QUESTION_POOL ist ein Array mit genau 15 Einträgen (einer pro
+   Gewinnstufe/Frage-Nummer). Jeder Eintrag ist selbst ein Array mit
+   mehreren austauschbaren Fragen für diese Stufe (aktuell je 3).
+
+   Bei jedem Spielstart wird pro Stufe per Zufall GENAU EINE Frage aus
+   dem jeweiligen Pool gezogen (siehe buildSession()). Dadurch kann das
+   Spiel mehrfach mit unterschiedlicher Fragenauswahl gespielt werden.
+
+   Jede einzelne Frage ist ein Objekt mit folgenden Feldern:
+     q           -> Fragetext (Spanisch)
+     answers     -> Array mit genau 4 Antworten [A, B, C, D]
+     correct     -> Index (0=A, 1=B, 2=C, 3=D) der richtigen Antwort
+     tip         -> Hinweistext für den Tipp-Joker (verrät NICHT die Lösung)
+     explanation -> Erklärungstext, der nach der Antwort im Feedback erscheint
+     votes       -> Array mit 4 Prozentwerten [A,B,C,D] für den Klassenjoker (Summe = 100)
+
+   Stufen 1-5   = leicht   (U1 España, U2 Familia, U3 Intercambio, U4 América, Sicherheit bei 5)
+   Stufen 6-10  = mittel   (Grammatik ser/estar, voseo, Subjuntivo regulär, Sicherheit bei 10)
+   Stufen 11-15 = schwer   (Subjuntivo-Auslöser, Demonstrativpronomen, Landeskunde, Kombi-Fragen)
+
+   Zum Erweitern: einfach ein weiteres Fragen-Objekt in das jeweilige
+   Unterarray einfügen (gleiches Schwierigkeitsniveau beachten!).
+   ===================================================================== */
+var QUESTION_POOL = [
+
+  /* ---------------- Stufe 1 (100 €) ---------------- */
+  [
+    {
+      q: "¿Cómo se llama la famosa ruta de peregrinación que termina en Santiago de Compostela?",
+      answers: ["la Vía de la Plata", "el Camino de Santiago", "la Ruta del Vino", "el Sendero Verde"],
+      correct: 1,
+      tip: "Piensa en el noroeste de España, en Galicia. Es un camino de peregrinos, no una fiesta ni una comida.",
+      explanation: "Correcto: el Camino de Santiago es la famosa ruta de peregrinación (Jakobsweg) que termina en la catedral de Santiago de Compostela, Galicia.",
+      votes: [15, 65, 12, 8]
+    },
+    {
+      q: "¿Cómo se dice 'Norden' en español?",
+      answers: ["el sur", "el este", "el oeste", "el norte"],
+      correct: 3,
+      tip: "Es el punto cardinal opuesto al sur.",
+      explanation: "Correcto: 'el norte' significa Norden.",
+      votes: [10, 8, 10, 72]
+    },
+    {
+      q: "¿Qué comida típica de Argentina se menciona en el libro?",
+      answers: ["la empanada", "la paella", "el gazpacho", "la tortilla"],
+      correct: 0,
+      tip: "Es una masa rellena, muy típica también en otros países de América Latina.",
+      explanation: "Correcto: la empanada es una comida típica de Argentina (también el asado).",
+      votes: [68, 10, 12, 10]
+    }
+  ],
+
+  /* ---------------- Stufe 2 (200 €) ---------------- */
+  [
+    {
+      q: "¿Cuál es la capital de Argentina?",
+      answers: ["Lima", "Bogotá", "Santiago", "Buenos Aires"],
+      correct: 3,
+      tip: "Es una ciudad muy grande junto al Río de la Plata, en el este de Argentina.",
+      explanation: "Correcto: Buenos Aires es la capital de Argentina.",
+      votes: [8, 10, 14, 68]
+    },
+    {
+      q: "¿En qué región de España está Bilbao?",
+      answers: ["Andalucía", "Galicia", "el País Vasco", "Cataluña"],
+      correct: 2,
+      tip: "Es una región del norte de España, antes muy industrial, ahora moderna y turística.",
+      explanation: "Correcto: Bilbao está en el País Vasco, en el norte de España.",
+      votes: [10, 12, 66, 12]
+    },
+    {
+      q: "¿Cuál de estas opciones es una tarea del hogar?",
+      answers: ["ver una película", "hacer la cama", "hacer deporte", "escuchar música"],
+      correct: 1,
+      tip: "Es algo que haces cada mañana en tu habitación, no una actividad de ocio.",
+      explanation: "Correcto: 'hacer la cama' es una tarea del hogar.",
+      votes: [8, 70, 12, 10]
+    }
+  ],
+
+  /* ---------------- Stufe 3 (300 €) ---------------- */
+  [
+    {
+      q: "¿Qué significa la expresión 'estar de buen humor'?",
+      answers: ["gute Laune haben", "traurig sein", "schlechte Laune haben", "müde sein"],
+      correct: 0,
+      tip: "Piensa en cómo te sientes cuando todo va bien. No es lo contrario de 'bien'.",
+      explanation: "Correcto: 'estar de buen humor' significa gute Laune haben.",
+      votes: [70, 8, 12, 10]
+    },
+    {
+      q: "¿Qué significa la expresión 'estar de mal humor'?",
+      answers: ["gute Laune haben", "müde sein", "glücklich sein", "schlechte Laune haben"],
+      correct: 3,
+      tip: "Es lo contrario de 'estar de buen humor'.",
+      explanation: "Correcto: 'estar de mal humor' significa schlechte Laune haben.",
+      votes: [10, 12, 10, 68]
+    },
+    {
+      q: "En el contexto de un intercambio escolar, ¿qué es 'la recogida'?",
+      answers: ["die Prüfung", "die Abholung", "das Abschiedsfest", "die Hausaufgabe"],
+      correct: 1,
+      tip: "Es el primer paso del intercambio: alguien va a buscarte a la estación o al aeropuerto.",
+      explanation: "Correcto: 'la recogida' significa die Abholung, cuando van a buscarte al llegar.",
+      votes: [10, 66, 12, 12]
+    }
+  ],
+
+  /* ---------------- Stufe 4 (500 €) ---------------- */
+  [
+    {
+      q: "¿Cuál de estas tareas del hogar significa 'den Tisch decken'?",
+      answers: ["sacar la basura", "hacer la cama", "poner la mesa", "pasar la aspiradora"],
+      correct: 2,
+      tip: "Es lo que haces justo antes de comer, cuando colocas platos y cubiertos.",
+      explanation: "Correcto: 'poner la mesa' significa den Tisch decken.",
+      votes: [8, 12, 70, 10]
+    },
+    {
+      q: "¿Cuál de estas tareas del hogar significa 'den Müll rausbringen'?",
+      answers: ["sacar la basura", "lavar los platos", "pasar la aspiradora", "hacer la cama"],
+      correct: 0,
+      tip: "Piensa en lo que haces con la bolsa de basura de la cocina.",
+      explanation: "Correcto: 'sacar la basura' significa den Müll rausbringen.",
+      votes: [68, 10, 12, 10]
+    },
+    {
+      q: "¿Cómo se dice la nacionalidad femenina de 'España'?",
+      answers: ["español", "hispana", "española", "españona"],
+      correct: 2,
+      tip: "Las nacionalidades en -ol añaden una -a para el femenino.",
+      explanation: "Correcto: la forma femenina de 'español' es 'española'.",
+      votes: [12, 10, 66, 12]
+    }
+  ],
+
+  /* ---------------- Stufe 5 (1.000 € - SICHERHEITSSTUFE) ---------------- */
+  [
+    {
+      q: "En el contexto de un intercambio escolar, ¿qué es 'la bienvenida'?",
+      answers: ["la recepción/el saludo al llegar", "el examen final", "la despedida", "la cena de gala"],
+      correct: 0,
+      tip: "Es el primer momento del intercambio, cuando llega tu pareja de intercambio.",
+      explanation: "Correcto: 'la bienvenida' es la recepción o el saludo cuando alguien llega, el inicio del intercambio.",
+      votes: [60, 12, 18, 10]
+    },
+    {
+      q: "¿Qué es 'la entrega' en el contexto de un intercambio escolar?",
+      answers: ["das Mittagessen", "der Unterrichtsbeginn", "die Anreise", "die Übergabe/das Zurückbringen"],
+      correct: 3,
+      tip: "Es lo contrario de 'la recogida': ocurre al final del intercambio.",
+      explanation: "Correcto: 'la entrega' es die Übergabe, cuando se devuelve al compañero de intercambio al final.",
+      votes: [10, 10, 14, 66]
+    },
+    {
+      q: "¿Cuál de estos países NO está en América Latina?",
+      answers: ["México", "Portugal", "Perú", "Colombia"],
+      correct: 1,
+      tip: "Uno de estos países está en Europa, no en América.",
+      explanation: "Correcto: Portugal está en Europa, no en América Latina.",
+      votes: [8, 66, 12, 14]
+    }
+  ],
+
+  /* ---------------- Stufe 6 (2.000 €) ---------------- */
+  [
+    {
+      q: "Completa: 'Mi amigo ___ argentino.' (característica permanente)",
+      answers: ["esté", "está", "sea", "es"],
+      correct: 3,
+      tip: "La nacionalidad es una característica fija, no cambia de un día a otro.",
+      explanation: "Correcto: 'es' — con ser se expresan características permanentes como la nacionalidad.",
+      votes: [8, 20, 14, 58]
+    },
+    {
+      q: "Completa: 'Barcelona ___ una ciudad muy bonita.' (característica permanente)",
+      answers: ["es", "está", "sea", "esté"],
+      correct: 0,
+      tip: "Es una característica fija de la ciudad, no un estado temporal.",
+      explanation: "Correcto: 'es' — con ser se describen características permanentes.",
+      votes: [58, 18, 14, 10]
+    },
+    {
+      q: "Completa: 'Mis padres ___ de vacaciones esta semana.' (situación temporal)",
+      answers: ["son", "sean", "están", "estén"],
+      correct: 2,
+      tip: "Estar de vacaciones es una situación que cambia, no una característica fija.",
+      explanation: "Correcto: 'están' — estar se usa para situaciones y estados temporales.",
+      votes: [14, 10, 58, 18]
+    }
+  ],
+
+  /* ---------------- Stufe 7 (4.000 €) ---------------- */
+  [
+    {
+      q: "Completa: 'Hoy yo ___ muy cansado.' (estado temporal)",
+      answers: ["soy", "estoy", "sea", "esté"],
+      correct: 1,
+      tip: "El cansancio es un estado que cambia, no una característica permanente de la persona.",
+      explanation: "Correcto: 'estoy' — con estar se expresan estados temporales como el cansancio.",
+      votes: [15, 55, 18, 12]
+    },
+    {
+      q: "Completa: 'La sopa ___ muy caliente, ¡cuidado!' (estado temporal)",
+      answers: ["es", "sea", "esté", "está"],
+      correct: 3,
+      tip: "La temperatura de la comida es algo que cambia, no una característica fija.",
+      explanation: "Correcto: 'está' — con estar se expresa un estado temporal como la temperatura.",
+      votes: [15, 12, 18, 55]
+    },
+    {
+      q: "Completa: 'Mi hermana ___ alta y morena.' (característica física permanente)",
+      answers: ["está", "es", "esté", "sea"],
+      correct: 1,
+      tip: "El aspecto físico general de una persona se expresa con ser, no con estar.",
+      explanation: "Correcto: 'es' — con ser se describen características físicas permanentes.",
+      votes: [15, 55, 12, 18]
+    }
+  ],
+
+  /* ---------------- Stufe 8 (8.000 €) ---------------- */
+  [
+    {
+      q: "En Argentina, ¿qué palabra usan en vez de 'tú'?",
+      answers: ["usted", "vosotros", "vos", "tú mismo"],
+      correct: 2,
+      tip: "Es típico del español rioplatense (Argentina, Uruguay). No es la forma de 'usted' ni de 'vosotros'.",
+      explanation: "Correcto: en Argentina se usa 'vos' en vez de 'tú' — es el llamado voseo.",
+      votes: [16, 12, 54, 18]
+    },
+    {
+      q: "¿Cómo se llama la variante del español que se habla en la zona del Río de la Plata?",
+      answers: ["el español rioplatense", "el español andino", "el español caribeño", "el español castellano"],
+      correct: 0,
+      tip: "Lleva el nombre del río que separa Argentina y Uruguay.",
+      explanation: "Correcto: se llama español rioplatense, típico de Argentina y Uruguay (con voseo).",
+      votes: [54, 16, 16, 14]
+    },
+    {
+      q: "En el español argentino, la palabra informal 'laburar' significa...",
+      answers: ["dormir", "viajar", "trabajar", "comer"],
+      correct: 2,
+      tip: "Es una palabra coloquial (lunfardo) muy usada en Argentina para hablar del trabajo.",
+      explanation: "Correcto: 'laburar' es una forma coloquial argentina de 'trabajar'.",
+      votes: [14, 16, 54, 16]
+    }
+  ],
+
+  /* ---------------- Stufe 9 (16.000 €) ---------------- */
+  [
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'hablar'?",
+      answers: ["hablo", "hablé", "hablaría", "hable"],
+      correct: 3,
+      tip: "En el subjuntivo, los verbos en -ar cambian su vocal final a '-e'.",
+      explanation: "Correcto: 'hable' es la forma yo del subjuntivo presente de 'hablar' (-ar → -e).",
+      votes: [14, 22, 16, 48]
+    },
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'comer'?",
+      answers: ["como", "comí", "comería", "coma"],
+      correct: 3,
+      tip: "Los verbos en -er cambian su vocal final a '-a' en subjuntivo.",
+      explanation: "Correcto: 'coma' es la forma yo del subjuntivo presente de 'comer'.",
+      votes: [16, 20, 16, 48]
+    },
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'vivir'?",
+      answers: ["vivo", "viva", "viví", "viviría"],
+      correct: 1,
+      tip: "Los verbos en -ir siguen el mismo patrón que los verbos en -er en subjuntivo.",
+      explanation: "Correcto: 'viva' es la forma yo del subjuntivo presente de 'vivir'.",
+      votes: [18, 48, 16, 18]
+    }
+  ],
+
+  /* ---------------- Stufe 10 (32.000 € - SICHERHEITSSTUFE) ---------------- */
+  [
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'tener'?",
+      answers: ["tenga", "tendré", "tenía", "tengo"],
+      correct: 0,
+      tip: "Es un verbo irregular en subjuntivo. Piensa en frases como 'espero que tenga suerte'.",
+      explanation: "Correcto: 'tenga' es la forma yo del subjuntivo presente irregular de 'tener'.",
+      votes: [50, 14, 18, 18]
+    },
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'ir'?",
+      answers: ["vaya", "voy", "iré", "iba"],
+      correct: 0,
+      tip: "Es un verbo muy irregular en subjuntivo, no sigue el patrón normal de -ar/-er/-ir.",
+      explanation: "Correcto: 'vaya' es la forma yo del subjuntivo presente irregular de 'ir'.",
+      votes: [48, 18, 16, 18]
+    },
+    {
+      q: "¿Cuál es la forma correcta del subjuntivo presente (yo) del verbo 'hacer'?",
+      answers: ["hago", "haré", "haga", "hacía"],
+      correct: 2,
+      tip: "Piensa en la forma yo del presente de indicativo ('hago') y cómo cambia la terminación.",
+      explanation: "Correcto: 'haga' es la forma yo del subjuntivo presente irregular de 'hacer'.",
+      votes: [20, 16, 48, 16]
+    }
+  ],
+
+  /* ---------------- Stufe 11 (64.000 €) ---------------- */
+  [
+    {
+      q: "Completa: 'Es importante que tú ___ más.' (estudiar)",
+      answers: ["estudiarás", "estudias", "estudies", "estudiabas"],
+      correct: 2,
+      tip: "'Es importante que' siempre va seguido de subjuntivo, nunca de indicativo.",
+      explanation: "Correcto: 'estudies' — el disparador 'es importante que' exige subjuntivo.",
+      votes: [12, 18, 48, 22]
+    },
+    {
+      q: "Completa: 'Es necesario que nosotros ___ (llegar) a tiempo.'",
+      answers: ["llegamos", "llegaremos", "llegábamos", "lleguemos"],
+      correct: 3,
+      tip: "'Es necesario que' exige subjuntivo, igual que 'es importante que'.",
+      explanation: "Correcto: 'lleguemos' — el disparador 'es necesario que' exige subjuntivo (nosotros).",
+      votes: [18, 16, 18, 48]
+    },
+    {
+      q: "Completa: 'Es posible que ellos ___ (venir) mañana.'",
+      answers: ["vienen", "vengan", "venían", "vinieron"],
+      correct: 1,
+      tip: "'Es posible que' es otro disparador que exige subjuntivo, aquí en la forma irregular de 'venir'.",
+      explanation: "Correcto: 'vengan' — 'es posible que' exige subjuntivo; 'venir' es irregular.",
+      votes: [20, 48, 16, 16]
+    }
+  ],
+
+  /* ---------------- Stufe 12 (125.000 €) ---------------- */
+  [
+    {
+      q: "¿Cuál de estas expresiones va seguida de indicativo (y NO de subjuntivo)?",
+      answers: ["es necesario que", "creo que", "no creo que", "es posible que"],
+      correct: 1,
+      tip: "Fíjate en la negación: 'creo que' y 'no creo que' no funcionan igual en español.",
+      explanation: "Correcto: 'creo que' expresa una afirmación y va con indicativo. En cambio 'no creo que', 'es necesario que' y 'es posible que' exigen subjuntivo.",
+      votes: [18, 36, 30, 16]
+    },
+    {
+      q: "¿Cuál de estas expresiones exige subjuntivo en la frase que sigue?",
+      answers: ["es posible que", "es verdad que", "sé que", "pienso que"],
+      correct: 0,
+      tip: "Las otras tres expresiones afirman algo con seguridad; una sola expresa posibilidad/duda.",
+      explanation: "Correcto: 'es posible que' exige subjuntivo. 'Es verdad que', 'sé que' y 'pienso que' afirman algo con indicativo.",
+      votes: [46, 18, 16, 20]
+    },
+    {
+      q: "Completa correctamente: 'No pienso que ella ___ (saber) la respuesta.'",
+      answers: ["sabe", "supo", "sepa", "sabía"],
+      correct: 2,
+      tip: "'No pienso que' funciona igual que 'no creo que': expresa duda.",
+      explanation: "Correcto: 'sepa' — 'no pienso que' expresa duda y exige subjuntivo, igual que 'no creo que'.",
+      votes: [18, 16, 46, 20]
+    }
+  ],
+
+  /* ---------------- Stufe 13 (250.000 €) ---------------- */
+  [
+    {
+      q: "Completa: '___ montañas del norte son muy altas.' (lejanía en el espacio)",
+      answers: ["esas", "estas", "aquellos", "aquellas"],
+      correct: 3,
+      tip: "Se refiere a algo lejos en el espacio, no cerca ni a media distancia. Y 'montañas' es femenino plural.",
+      explanation: "Correcto: 'aquellas' — demostrativo de lejanía, femenino plural (aquel/aquella/aquellos/aquellas).",
+      votes: [16, 14, 22, 48]
+    },
+    {
+      q: "Completa: 'Me gustan mucho ___ zapatos que llevas ahora mismo.' (cercanía)",
+      answers: ["aquellos", "aquellas", "esos", "estos"],
+      correct: 3,
+      tip: "Se refiere a algo que está muy cerca, ahora mismo, no lejos.",
+      explanation: "Correcto: 'estos' — demostrativo de cercanía, masculino plural.",
+      votes: [16, 14, 22, 48]
+    },
+    {
+      q: "Completa: '¿Ves ___ edificio al fondo de la calle?' (distancia media, ni muy cerca ni muy lejos)",
+      answers: ["este", "ese", "aquel", "esto"],
+      correct: 1,
+      tip: "No está al lado tuyo, pero tampoco está muy lejos, en el horizonte.",
+      explanation: "Correcto: 'ese' — demostrativo de distancia media, masculino singular.",
+      votes: [18, 46, 20, 16]
+    }
+  ],
+
+  /* ---------------- Stufe 14 (500.000 €) ---------------- */
+  [
+    {
+      q: "¿Qué influencia cultural es especialmente fuerte en el Caribe y se refleja en la música y el baile?",
+      answers: ["influencia africana", "influencia nórdica", "influencia romana", "influencia asiática"],
+      correct: 0,
+      tip: "Piensa en ritmos como la salsa o el reguetón y su origen histórico.",
+      explanation: "Correcto: la influencia africana es muy fuerte en el Caribe y se ve claramente en la música y el baile.",
+      votes: [40, 16, 18, 26]
+    },
+    {
+      q: "En el voseo argentino, ¿cómo se dice 'tú tienes' con 'vos'?",
+      answers: ["vos tenés", "vos tienes", "vos tenga", "vos tener"],
+      correct: 0,
+      tip: "El voseo cambia el acento: la sílaba fuerte pasa al final del verbo.",
+      explanation: "Correcto: con voseo se dice 'vos tenés' (el acento se traslada a la última sílaba).",
+      votes: [44, 20, 18, 18]
+    },
+    {
+      q: "¿Qué río separa Buenos Aires (Argentina) de Uruguay?",
+      answers: ["el río Amazonas", "el río Ebro", "el río de la Plata", "el río Duero"],
+      correct: 2,
+      tip: "Le da nombre a la variante del español rioplatense.",
+      explanation: "Correcto: el río de la Plata separa Buenos Aires de Uruguay.",
+      votes: [18, 16, 44, 22]
+    }
+  ],
+
+  /* ---------------- Stufe 15 (1.000.000 €) ---------------- */
+  [
+    {
+      q: "Completa correctamente ambos huecos: 'Creo que ella ___ razón, pero mi hermano duda que yo ___ razón.' (tener)",
+      answers: ["tenga / tiene", "tiene / tiene", "tiene / tenga", "tenga / tenga"],
+      correct: 2,
+      tip: "Distingue entre afirmación ('creo que') y duda ('duda que') — cada una exige un modo verbal distinto.",
+      explanation: "Correcto: 'tiene' (indicativo, porque 'creo que' expresa una afirmación) y 'tenga' (subjuntivo, porque 'duda que' expresa duda).",
+      votes: [24, 28, 26, 22]
+    },
+    {
+      q: "Completa correctamente ambos huecos: 'Dudo que él ___ (llegar) a tiempo, pero es verdad que siempre ___ (ser) muy puntual.'",
+      answers: ["llega / sea", "llegue / sea", "llega / es", "llegue / es"],
+      correct: 3,
+      tip: "'Dudo que' pide subjuntivo; 'es verdad que' pide indicativo, son disparadores opuestos.",
+      explanation: "Correcto: 'llegue' (subjuntivo, por 'dudo que') y 'es' (indicativo, por 'es verdad que').",
+      votes: [20, 18, 20, 42]
+    },
+    {
+      q: "Completa correctamente ambos huecos: 'Es posible que ellos no ___ (saber) la noticia, aunque yo creo que ya la ___ (saber).'",
+      answers: ["saben / sepan", "sepan / saben", "sepan / sepan", "saben / saben"],
+      correct: 1,
+      tip: "'Es posible que' pide subjuntivo; 'creo que' pide indicativo — son disparadores opuestos.",
+      explanation: "Correcto: 'sepan' (subjuntivo, por 'es posible que') y 'saben' (indicativo, por 'creo que').",
+      votes: [18, 42, 20, 20]
+    }
+  ]
+
+];
+
+/* Gewinnleiter in Euro (Länge = Anzahl Stufen = QUESTION_POOL.length) */
+var LADDER = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
+/* Sicherheitsstufen (0-basiert: Index 4 = Frage 5, Index 9 = Frage 10) */
+var SAFETY_INDEXES = [4, 9];
+
+/* ---------------------------------------------------------------
+   Spielzustand
+   --------------------------------------------------------------- */
+var session = [];        // die für die aktuelle Partie ausgeloste Fragenfolge (15 Stück)
+var currentIndex = 0;
+var securedAmount = 0;
+var selectedAnswer = -1;
+var answered = false;
+var jokerFiftyUsed = false;
+var jokerVoteUsed = false;
+var jokerTipUsed = false;
+var removedByFifty = [];
+
+/* ---------------------------------------------------------------
+   Hilfsfunktionen
+   --------------------------------------------------------------- */
+function el(id) { return document.getElementById(id); }
+
+function formatMoney(n) {
+  var s = String(n);
+  var result = "";
+  var count = 0;
+  var i;
+  for (i = s.length - 1; i >= 0; i--) {
+    result = s.charAt(i) + result;
+    count = count + 1;
+    if (count % 3 === 0 && i !== 0) {
+      result = "." + result;
+    }
+  }
+  return result + " €";
+}
+
+function isSafetyIndex(idx) {
+  var i;
+  for (i = 0; i < SAFETY_INDEXES.length; i++) {
+    if (SAFETY_INDEXES[i] === idx) { return true; }
+  }
+  return false;
+}
+
+function showScreen(id) {
+  var ids = ["startScreen", "gameScreen", "endScreen", "winScreen"];
+  var i;
+  for (i = 0; i < ids.length; i++) {
+    if (ids[i] === id) {
+      el(ids[i]).className = "screen";
+    } else {
+      el(ids[i]).className = "screen hidden";
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Zufällige Fragenauswahl für eine neue Partie
+   Zieht pro Stufe genau eine Frage aus dem jeweiligen Pool.
+   --------------------------------------------------------------- */
+function buildSession() {
+  session = [];
+  var i;
+  for (i = 0; i < QUESTION_POOL.length; i++) {
+    var pool = QUESTION_POOL[i];
+    var randIdx = Math.floor(Math.random() * pool.length);
+    session.push(pool[randIdx]);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Spielstart / Reset
+   --------------------------------------------------------------- */
+function startGame() {
+  buildSession();
+  currentIndex = 0;
+  securedAmount = 0;
+  jokerFiftyUsed = false;
+  jokerVoteUsed = false;
+  jokerTipUsed = false;
+  el("jokerFifty").disabled = false;
+  el("jokerVote").disabled = false;
+  el("jokerTip").disabled = false;
+  showScreen("gameScreen");
+  renderLadder();
+  renderQuestion();
+}
+
+/* ---------------------------------------------------------------
+   Leiter rendern
+   --------------------------------------------------------------- */
+function renderLadder() {
+  var box = el("ladderBox");
+  box.innerHTML = "<h3>Escalera de premios</h3>";
+  var i;
+  for (i = LADDER.length - 1; i >= 0; i--) {
+    var row = document.createElement("div");
+    var cls = "ladder-row";
+    if (isSafetyIndex(i)) { cls = cls + " safety"; }
+    if (i === currentIndex) { cls = cls + " active"; }
+    if (i < currentIndex) { cls = cls + " done"; }
+    row.className = cls;
+    var lvlSpan = "<span class=\"lvl\">" + (i + 1) + "</span>";
+    var amtSpan = "<span>" + formatMoney(LADDER[i]) + (isSafetyIndex(i) ? " 🛡" : "") + "</span>";
+    row.innerHTML = lvlSpan + amtSpan;
+    box.appendChild(row);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Frage rendern
+   --------------------------------------------------------------- */
+var LETTERS = ["A", "B", "C", "D"];
+
+function renderQuestion() {
+  answered = false;
+  selectedAnswer = -1;
+  removedByFifty = [];
+
+  var item = session[currentIndex];
+  el("qCounter").textContent = "Pregunta " + (currentIndex + 1) + " / " + LADDER.length;
+  el("qPrize").textContent = formatMoney(LADDER[currentIndex]);
+  el("securedBox").textContent = "Asegurado: " + formatMoney(securedAmount);
+  el("questionText").textContent = item.q;
+
+  var box = el("answersBox");
+  box.innerHTML = "";
+  var i;
+  for (i = 0; i < item.answers.length; i++) {
+    var btn = document.createElement("button");
+    btn.className = "answerbtn";
+    btn.setAttribute("data-idx", i);
+    btn.innerHTML = "<span class=\"badge\">" + LETTERS[i] + "</span><span>" + item.answers[i] + "</span>";
+    btn.onclick = makeSelectHandler(i);
+    box.appendChild(btn);
+  }
+
+  el("confirmBtn").disabled = true;
+  el("confirmBtn").onclick = confirmAnswer;
+
+  renderLadder();
+}
+
+function makeSelectHandler(idx) {
+  return function () { selectAnswer(idx); };
+}
+
+function selectAnswer(idx) {
+  if (answered) { return; }
+  var isRemoved = false;
+  var i;
+  for (i = 0; i < removedByFifty.length; i++) {
+    if (removedByFifty[i] === idx) { isRemoved = true; }
+  }
+  if (isRemoved) { return; }
+
+  selectedAnswer = idx;
+  var buttons = el("answersBox").children;
+  for (i = 0; i < buttons.length; i++) {
+    var btnIdx = parseInt(buttons[i].getAttribute("data-idx"), 10);
+    if (btnIdx === idx) {
+      buttons[i].className = "answerbtn selected";
+    } else {
+      var isRem = false;
+      var j;
+      for (j = 0; j < removedByFifty.length; j++) {
+        if (removedByFifty[j] === btnIdx) { isRem = true; }
+      }
+      buttons[i].className = isRem ? "answerbtn removed" : "answerbtn";
+    }
+  }
+  el("confirmBtn").disabled = false;
+}
+
+/* ---------------------------------------------------------------
+   Antwort bestätigen -> Feedback
+   --------------------------------------------------------------- */
+function confirmAnswer() {
+  if (selectedAnswer < 0 || answered) { return; }
+  answered = true;
+  el("confirmBtn").disabled = true;
+
+  var item = session[currentIndex];
+  var correctIdx = item.correct;
+  var buttons = el("answersBox").children;
+  var i;
+  for (i = 0; i < buttons.length; i++) {
+    buttons[i].onclick = null;
+    var btnIdx = parseInt(buttons[i].getAttribute("data-idx"), 10);
+    if (btnIdx === correctIdx) {
+      buttons[i].className = buttons[i].className + " correct";
+    } else if (btnIdx === selectedAnswer) {
+      buttons[i].className = buttons[i].className + " wrong";
+    }
+  }
+
+  var isCorrect = (selectedAnswer === correctIdx);
+  var modal = el("feedbackModal");
+
+  if (isCorrect) {
+    modal.className = "modal correct";
+    el("feedbackTitle").textContent = "✔ ¡Correcto!";
+    if (isSafetyIndex(currentIndex)) {
+      securedAmount = LADDER[currentIndex];
+    }
+    if (currentIndex === session.length - 1) {
+      el("feedbackContinueBtn").textContent = "Ver resultado final";
+      el("feedbackContinueBtn").onclick = function () { closeFeedback(); winGame(); };
+    } else {
+      el("feedbackContinueBtn").textContent = "Seguir";
+      el("feedbackContinueBtn").onclick = function () { closeFeedback(); nextQuestion(); };
+    }
+  } else {
+    modal.className = "modal wrong";
+    el("feedbackTitle").textContent = "✘ Respuesta incorrecta";
+    el("feedbackContinueBtn").textContent = "Ver resultado final";
+    el("feedbackContinueBtn").onclick = function () { closeFeedback(); failGame(item.explanation); };
+  }
+  el("feedbackExplain").textContent = item.explanation;
+  el("feedbackOverlay").className = "overlay";
+}
+
+function closeFeedback() {
+  el("feedbackOverlay").className = "overlay hidden";
+}
+
+function nextQuestion() {
+  currentIndex = currentIndex + 1;
+  renderQuestion();
+}
+
+/* ---------------------------------------------------------------
+   Spielende
+   --------------------------------------------------------------- */
+function failGame(explanationText) {
+  el("endHeadline").textContent = "Respuesta incorrecta en la pregunta " + (currentIndex + 1);
+  el("endExplain").textContent = explanationText;
+  el("endAmount").textContent = formatMoney(securedAmount);
+  showScreen("endScreen");
+}
+
+function winGame() {
+  showScreen("winScreen");
+  spawnConfetti();
+}
+
+/* ---------------------------------------------------------------
+   Joker: 50:50
+   --------------------------------------------------------------- */
+function useJokerFifty() {
+  if (jokerFiftyUsed || answered) { return; }
+  jokerFiftyUsed = true;
+  el("jokerFifty").disabled = true;
+
+  var item = session[currentIndex];
+  var wrongIndexes = [];
+  var i;
+  for (i = 0; i < item.answers.length; i++) {
+    if (i !== item.correct) { wrongIndexes.push(i); }
+  }
+  /* zwei zufällige falsche Antworten entfernen */
+  var toRemove = [];
+  while (toRemove.length < 2 && wrongIndexes.length > 0) {
+    var randPos = Math.floor(Math.random() * wrongIndexes.length);
+    toRemove.push(wrongIndexes[randPos]);
+    wrongIndexes.splice(randPos, 1);
+  }
+  removedByFifty = toRemove;
+
+  var buttons = el("answersBox").children;
+  for (i = 0; i < buttons.length; i++) {
+    var btnIdx = parseInt(buttons[i].getAttribute("data-idx"), 10);
+    var isRem = false;
+    var j;
+    for (j = 0; j < removedByFifty.length; j++) {
+      if (removedByFifty[j] === btnIdx) { isRem = true; }
+    }
+    if (isRem) { buttons[i].className = "answerbtn removed"; }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Joker: Klassenjoker (Abstimmung)
+   --------------------------------------------------------------- */
+function useJokerVote() {
+  if (jokerVoteUsed || answered) { return; }
+  jokerVoteUsed = true;
+  el("jokerVote").disabled = true;
+
+  var item = session[currentIndex];
+  var barsHtml = "";
+  var i;
+  for (i = 0; i < item.votes.length; i++) {
+    barsHtml = barsHtml +
+      "<div class=\"votebar-row\">" +
+      "<div class=\"votebar-label\">" + LETTERS[i] + "</div>" +
+      "<div class=\"votebar-track\"><div class=\"votebar-fill\" style=\"width:" + item.votes[i] + "%;\"></div></div>" +
+      "<div class=\"votebar-pct\">" + item.votes[i] + "%</div>" +
+      "</div>";
+  }
+  el("voteBars").innerHTML = barsHtml;
+  el("voteOverlay").className = "overlay";
+}
+
+/* ---------------------------------------------------------------
+   Joker: Tipp
+   --------------------------------------------------------------- */
+function useJokerTip() {
+  if (jokerTipUsed || answered) { return; }
+  jokerTipUsed = true;
+  el("jokerTip").disabled = true;
+
+  var item = session[currentIndex];
+  el("tipText").textContent = item.tip;
+  el("tipOverlay").className = "overlay";
+}
+
+/* ---------------------------------------------------------------
+   Konfetti (ohne externe Bibliotheken)
+   --------------------------------------------------------------- */
+function spawnConfetti() {
+  var container = el("confettiContainer");
+  container.innerHTML = "";
+  var colors = ["#3B3F8C", "#00B4A2", "#F5A623", "#E15554", "#7AC9CF"];
+  var count = 90;
+  var i;
+  for (i = 0; i < count; i++) {
+    var piece = document.createElement("div");
+    piece.className = "confetti-piece";
+    piece.style.left = (Math.random() * 100) + "vw";
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    var duration = 2.5 + Math.random() * 2.2;
+    var delay = Math.random() * 1.2;
+    piece.style.animationDuration = duration + "s";
+    piece.style.animationDelay = delay + "s";
+    piece.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+    container.appendChild(piece);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Init / Event-Listener
+   --------------------------------------------------------------- */
+function init() {
+  el("startBtn").onclick = startGame;
+  el("jokerFifty").onclick = useJokerFifty;
+  el("jokerVote").onclick = useJokerVote;
+  el("jokerTip").onclick = useJokerTip;
+  el("voteCloseBtn").onclick = function () { el("voteOverlay").className = "overlay hidden"; };
+  el("tipCloseBtn").onclick = function () { el("tipOverlay").className = "overlay hidden"; };
+  el("restartBtnEnd").onclick = function () { showScreen("startScreen"); };
+  el("restartBtnWin").onclick = function () { showScreen("startScreen"); };
+  showScreen("startScreen");
+}
+
+init();
+
+</script>
+</body>
+</html>
