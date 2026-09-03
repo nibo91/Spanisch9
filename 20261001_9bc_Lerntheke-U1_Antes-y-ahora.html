@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antes y ahora — Lerntheke Unidad 1 · 9bc</title>
+
+<!--
+================================================================
+  LERNTHEKE — 9bc · APUNTATE 3 · UNIDAD 1 · Einsatz 01.10.2026
+================================================================
+  Eine einzelne HTML-Datei, funktioniert offline, ohne Server,
+  ohne Bibliotheken. Auf USB-Stick, Schulserver oder iPad-Ordner
+  legen und im Browser oeffnen.
+
+  WO STEHT WAS?
+  -------------------------------------------------------------
+  1. <style>            Layout. Musst du nur anfassen, wenn du
+                        Farben oder Schrift aendern willst.
+                        Suche nach "FARBEN AENDERN".
+  2. <header> ... </header>   Titel, Untertitel, Pillen oben.
+  3. #intro             Szenario + Regeln. Freier HTML-Text.
+  4. #propuesta         Abschlussprodukt. Komplett loeschbar,
+                        das Skript faengt das ab.
+  5. <script> UI = {}   Alle Oberflaechentexte (Buttons,
+                        Rueckmeldungen). Fuer Sport: hier auf
+                        Deutsch umstellen, dann ist die ganze
+                        Seite deutsch.
+  6. <script> ESTACIONES = []   >>> HIER STEHEN DEINE INHALTE <<<
+                        Alles andere darunter ist Maschinerie.
+  7. <script> ALMACEN = {}      Speicherung im Browser.
+                        WICHTIG: clave (Schluessel) fuer JEDE
+                        Lerntheke aendern, sonst ueberschreiben
+                        sich zwei Dateien auf demselben Rechner
+                        gegenseitig.
+
+  ACHT AUFGABENTYPEN. Datenschema jeweils direkt bei ESTACIONES.
+  quiz · huecos · emparejar · memoria · ordenar · clasificar ·
+  escuchar · escribir
+================================================================
+-->
+
+<style>
+:root{
+  /* ---- FARBEN AENDERN: hier ---- */
+  --tinta:#10233A;        /* Grundfarbe Text + dunkle Flaechen */
+  --tinta-70:#44586F;     /* Sekundaertext */
+  --papel:#E9ECF0;        /* Seitenhintergrund */
+  --blanco:#FFFFFF;
+  --obras:#6E7B8B;        /* Farbe der "freien" Station */
+  --ok:#1F7A45;
+  --mal:#C22B2B;
+  --linea:#38A3DC;        /* wird pro Station ueberschrieben */
+  --display:"Arial Narrow","Franklin Gothic Medium",Haettenschweiler,Impact,sans-serif;
+  --texto:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --dato:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--texto);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ---------- Kopf ---------- */
+header{
+  background:var(--tinta);
+  color:#fff;
+  padding:34px 0 0;
+  position:relative;
+  overflow:hidden;
+}
+/* Der Farbstreifen unten am Kopf. Die Prozentwerte muessen zur
+   Zahl deiner Stationen passen (100 / Anzahl). Bei 7 Stationen:
+   14.28 / 28.56 / 42.84 / 57.12 / 71.4 / 85.68 / 100 */
+header::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:14px;
+  background:repeating-linear-gradient(90deg,#38A3DC 0 16.67%,#E0272E 0 33.33%,#F2C500 0 50.0%,#1F7A45 0 66.67%,#7A3E9D 0 83.33%,#6E7B8B 0 100.0%);
+}
+.eyebrow{
+  font-family:var(--dato);font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+  color:#8FB4D6;margin:0 0 6px;
+}
+h1{
+  font-family:var(--display);
+  font-size:clamp(52px,12vw,104px);
+  line-height:.86;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  margin:0 0 10px;
+  font-weight:700;
+}
+.subtitulo{font-size:17px;color:#C3D4E4;max-width:52ch;margin:0 0 26px}
+.barra-cabecera{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:30px}
+.pastilla{
+  font-family:var(--dato);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 13px;color:#C3D4E4;
+}
+
+/* ---------- Streckenplan ---------- */
+.plano{background:var(--blanco);padding:38px 0 30px;border-bottom:1px solid #D3D9E0}
+.plano h2,.bloque h2{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;
+  font-size:20px;margin:0 0 4px;font-weight:700;
+}
+.plano p.nota,.bloque p.nota{color:var(--tinta-70);font-size:14px;margin:0 0 26px}
+.linea{position:relative;display:flex;justify-content:space-between;gap:6px;padding:26px 0 4px}
+.linea::before{
+  content:"";position:absolute;top:44px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,#38A3DC,#E0272E,#F2C500,#1F7A45,#7A3E9D,#6E7B8B);
+  opacity:.28;
+}
+.parada{
+  position:relative;z-index:2;flex:1;background:none;border:0;padding:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:9px;font-family:var(--texto);
+}
+.disco{
+  width:34px;height:34px;border-radius:50%;background:var(--blanco);
+  border:5px solid var(--c);display:grid;place-items:center;
+  font-family:var(--dato);font-size:12px;font-weight:700;color:var(--c);
+  transition:transform .18s ease;
+}
+.parada:hover .disco,.parada:focus-visible .disco{transform:scale(1.18)}
+.parada:focus-visible{outline:2px solid var(--tinta);outline-offset:6px;border-radius:6px}
+.parada.hecha .disco{background:var(--c);color:#fff}
+.parada.obras .disco{border-style:dashed}
+.rotulo{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.09em;
+  font-size:14px;line-height:1.15;text-align:center;max-width:11ch;
+}
+.contador{font-family:var(--dato);font-size:11px;color:var(--tinta-70)}
+
+/* ---------- Bloecke ---------- */
+.bloque{padding:40px 0}
+.tarjeta{
+  background:var(--blanco);border:1px solid #D3D9E0;border-radius:3px;padding:24px 26px;margin-bottom:18px;
+}
+.situacion{border-left:8px solid #E0272E}
+.situacion h3,.tarjeta h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:17px;margin:0 0 10px}
+.situacion ul{margin:10px 0 0;padding-left:18px}
+.situacion li{margin-bottom:4px}
+
+/* ---------- Stationsansicht ---------- */
+#vista{display:none;padding-bottom:60px}
+#vista.abierta{display:block}
+.encabezado-estacion{background:var(--linea);color:#fff;padding:26px 0 24px;margin-bottom:0}
+.encabezado-estacion.claro{color:#10233A}
+.encabezado-estacion h2{
+  font-family:var(--display);font-size:clamp(30px,7vw,52px);text-transform:uppercase;
+  letter-spacing:.05em;margin:4px 0 6px;line-height:.95;
+}
+.volver{
+  background:none;border:0;color:inherit;font-family:var(--dato);font-size:12px;
+  letter-spacing:.16em;text-transform:uppercase;cursor:pointer;padding:0;opacity:.85;
+}
+.volver:hover{opacity:1;text-decoration:underline}
+.meta-estacion{font-family:var(--dato);font-size:12px;letter-spacing:.06em;opacity:.9}
+
+.tarea{background:var(--blanco);border:1px solid #D3D9E0;border-top:5px solid var(--linea);margin:22px 0;padding:22px 24px 24px}
+.tarea-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.num{font-family:var(--dato);font-size:13px;font-weight:700;color:var(--linea)}
+.tarea h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:19px;margin:0}
+.tipo{
+  margin-left:auto;font-family:var(--dato);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  background:var(--papel);color:var(--tinta-70);padding:3px 9px;border-radius:2px;
+}
+.instruccion{color:var(--tinta-70);font-size:15px;margin:6px 0 16px}
+.texto-fuente{
+  background:#F4F6F8;border-left:3px solid var(--linea);padding:14px 16px;margin:0 0 16px;
+  white-space:pre-line;font-size:15px;
+}
+.texto-fuente strong{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase}
+
+/* Quiz */
+.pregunta{margin:0 0 16px}
+.pregunta p{margin:0 0 8px;font-weight:600}
+.opcion{display:block;width:100%;text-align:left;background:var(--blanco);border:1px solid #C9D1DA;
+  border-radius:2px;padding:9px 13px;margin-bottom:6px;cursor:pointer;font:inherit;font-size:15px}
+.opcion:hover{border-color:var(--linea)}
+.opcion.elegida{border-color:var(--tinta);background:#F4F6F8}
+.opcion.correcta{border-color:var(--ok);background:#EAF5EE;color:var(--ok);font-weight:600}
+.opcion.fallo{border-color:var(--mal);background:#FBECEC;color:var(--mal)}
+
+/* Lueckentext */
+.hueco-frase{margin:0 0 11px;font-size:16px;line-height:2.1}
+input.hueco{
+  font:inherit;font-size:15px;border:0;border-bottom:2px solid var(--linea);background:#F4F6F8;
+  padding:3px 8px;width:12ch;border-radius:2px 2px 0 0;
+}
+input.hueco.correcta{border-color:var(--ok);background:#EAF5EE}
+input.hueco.fallo{border-color:var(--mal);background:#FBECEC}
+input.hueco.casi{border-color:#C98A00;background:#FDF3E0}
+.resultado.casi{color:#C98A00}
+.banco{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.ficha{font-family:var(--dato);font-size:13px;background:var(--papel);border:1px dashed #A9B4C0;padding:3px 10px;border-radius:2px}
+
+/* Zuordnen */
+.emparejar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col-titulo{font-family:var(--dato);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-70);margin-bottom:6px}
+.par{display:block;width:100%;text-align:left;background:var(--blanco);border:1px solid #C9D1DA;padding:9px 12px;
+  margin-bottom:7px;cursor:pointer;font:inherit;font-size:14.5px;border-radius:2px}
+.par:hover{border-color:var(--linea)}
+.par.activa{border-color:var(--tinta);background:#F4F6F8}
+.par.unida{border-color:var(--ok);background:#EAF5EE;cursor:default;color:var(--ok)}
+.par.error{animation:sacudir .3s}
+@keyframes sacudir{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Memory */
+.memoria{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:640px}
+.carta{
+  aspect-ratio:1/.72;border:1px solid #C9D1DA;background:var(--linea);color:transparent;
+  border-radius:2px;cursor:pointer;font:inherit;font-size:14px;padding:6px;display:grid;place-items:center;
+  text-align:center;line-height:1.25;
+}
+.carta.vuelta{background:var(--blanco);color:var(--tinta)}
+.carta.unida{background:#EAF5EE;color:var(--ok);border-color:var(--ok);cursor:default}
+
+/* Sortieren */
+.ordenar-lista{list-style:none;margin:0 0 12px;padding:0;min-height:44px;border:1px dashed #A9B4C0;padding:8px;background:#F4F6F8}
+.ordenar-lista li{background:var(--blanco);border:1px solid #C9D1DA;padding:8px 12px;margin-bottom:6px;font-size:15px;display:flex;gap:10px}
+.ordenar-lista li span.n{font-family:var(--dato);color:var(--linea);font-weight:700}
+.ordenar-lista li.correcta{border-color:var(--ok);background:#EAF5EE}
+.ordenar-lista li.fallo{border-color:var(--mal);background:#FBECEC}
+.piezas{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pieza{text-align:left;background:var(--blanco);border:1px solid #C9D1DA;padding:8px 12px;cursor:pointer;font:inherit;font-size:15px}
+.pieza:hover{border-color:var(--linea)}
+.pieza[disabled]{opacity:.35;cursor:default}
+
+/* Sortieren in Spalten */
+.bolsa{background:#F4F6F8;border:1px dashed #A9B4C0;padding:10px;gap:7px;min-height:52px}
+.pieza.activa-p{border-color:var(--tinta);background:var(--tinta);color:#fff}
+.pieza.bien{border-color:var(--ok);background:#EAF5EE;color:var(--ok)}
+.pieza.mal{border-color:var(--mal);background:#FBECEC;color:var(--mal)}
+.columnas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.columna{border:1px solid #C9D1DA;background:var(--blanco);padding:10px;cursor:pointer;min-height:130px}
+.columna:hover{border-color:var(--linea)}
+.columna .soltar{display:flex;flex-direction:column;gap:6px}
+.columna .pieza{font-size:13.5px;padding:6px 9px}
+
+/* Abschlussprodukt */
+.rejilla-mapa{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+.casilla-mapa{border:1px solid #C9D1DA;background:var(--blanco);padding:12px 14px}
+.casilla-mapa h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:14px;margin:0 0 8px}
+.casilla-mapa input{width:100%;font:inherit;font-size:14.5px;padding:6px 8px;border:0;border-bottom:1px solid #D3D9E0;margin-bottom:5px;background:#F8FAFB}
+.programa{width:100%;border-collapse:collapse;margin-bottom:8px}
+.programa th{font-family:var(--dato);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-70);text-align:left;padding:6px 8px;border-bottom:1px solid #C9D1DA}
+.programa td{padding:5px 6px;border-bottom:1px solid #E4E9ED;vertical-align:top}
+.programa td:first-child{font-family:var(--dato);font-size:12px;color:var(--tinta-70);width:5.5rem}
+.programa input{width:100%;font:inherit;font-size:14.5px;padding:6px 8px;border:1px solid #E0E5EA;border-radius:2px}
+.presupuesto{width:100%;border-collapse:collapse;max-width:460px;margin-bottom:10px}
+.presupuesto td{padding:6px 8px;border-bottom:1px solid #E4E9ED;font-size:15px}
+.presupuesto td:last-child{text-align:right;width:9rem}
+.presupuesto input{width:100%;font:inherit;font-size:15px;padding:5px 8px;border:1px solid #C9D1DA;border-radius:2px;text-align:right}
+.presupuesto tr.suma td{border-top:2px solid var(--tinta);border-bottom:none;font-weight:700;font-family:var(--dato)}
+.aviso-dinero{font-family:var(--dato);font-size:13px;font-weight:700;margin:0 0 6px}
+
+/* Hoeren */
+.reproductor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.aviso-voz{font-size:13px;color:var(--mal);margin:0 0 12px;display:none}
+
+/* Schreiben */
+textarea{
+  width:100%;font:inherit;font-size:15px;padding:12px;border:1px solid #C9D1DA;border-radius:2px;
+  min-height:120px;resize:vertical;background:var(--blanco);
+}
+.solucion{display:none;background:#F4F6F8;border-left:3px solid var(--ok);padding:12px 15px;margin-top:12px;font-size:15px;white-space:pre-line}
+.solucion.visible{display:block}
+.autoevaluacion{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.autoevaluacion span.et{font-family:var(--dato);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-70)}
+.nota-btn{border:1px solid #C9D1DA;background:var(--blanco);padding:6px 12px;cursor:pointer;font:inherit;font-size:14px;border-radius:2px}
+.nota-btn.activa{border-color:var(--tinta);background:var(--tinta);color:#fff}
+
+/* Buttons und Fehlerprotokoll */
+.btn{
+  font-family:var(--dato);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  background:var(--tinta);color:#fff;border:0;padding:11px 20px;cursor:pointer;border-radius:2px;
+}
+.btn:hover{background:#1D3A5C}
+.btn.secundario{background:none;color:var(--tinta);border:1px solid var(--tinta)}
+.btn.secundario:hover{background:var(--tinta);color:#fff}
+.acciones{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:16px}
+.resultado{font-family:var(--dato);font-size:13px;font-weight:700}
+.resultado.ok{color:var(--ok)}
+.resultado.mal{color:var(--mal)}
+.protocolo{margin-top:14px;border-top:1px dashed #C9D1DA;padding-top:12px}
+.protocolo label{font-family:var(--dato);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-70);display:block;margin-bottom:5px}
+.protocolo input{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid #C9D1DA;border-radius:2px}
+
+/* Freie Station */
+.obras-banda{
+  background:repeating-linear-gradient(45deg,#F2C500 0 14px,#10233A 14px 28px);
+  height:10px;margin:0 0 22px;
+}
+.campo{margin-bottom:16px}
+.campo label{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:15px;display:block;margin-bottom:5px}
+.campo .pista{font-size:13.5px;color:var(--tinta-70);margin:0 0 7px}
+.campo input[type=text]{width:100%;font:inherit;font-size:15px;padding:10px;border:1px solid #C9D1DA;border-radius:2px}
+.lista-control{list-style:none;padding:0;margin:0}
+.lista-control li{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:15px}
+.lista-control input{margin-top:5px}
+
+/* Laufzettel */
+.billete{background:var(--blanco);border:1px solid #D3D9E0;border-radius:3px;overflow:hidden}
+.billete-cab{background:var(--tinta);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.billete-cab h2{margin:0;font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;font-size:20px}
+.banda{height:26px;background:linear-gradient(90deg,#2A2A2A,#4A4A4A);margin:0}
+.billete-cuerpo{padding:22px 24px}
+.fila-billete{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dotted #C9D1DA;font-size:15px}
+.fila-billete .est{display:flex;gap:10px;align-items:center}
+.punto{width:13px;height:13px;border-radius:50%;border:3px solid var(--c);flex:0 0 auto}
+.punto.lleno{background:var(--c)}
+.sello{font-family:var(--dato);font-size:12px;letter-spacing:.08em}
+.campo-nombre{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.campo-nombre input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #C9D1DA;border-radius:2px;min-width:220px}
+
+footer{background:var(--tinta);color:#8FB4D6;font-size:13px;padding:22px 0;margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+@media (max-width:760px){
+  .linea{flex-direction:column;gap:16px;align-items:flex-start}
+  .linea::before{top:4%;bottom:4%;left:16px;right:auto;width:8px;height:auto}
+  .parada{flex-direction:row;width:100%;gap:14px;align-items:center}
+  .rotulo{text-align:left;max-width:none;font-size:16px}
+  .contador{margin-left:auto}
+  .emparejar{grid-template-columns:1fr}
+  .memoria{grid-template-columns:repeat(3,1fr)}
+  .columnas{grid-template-columns:repeat(2,1fr)}
+  .rejilla-mapa{grid-template-columns:1fr}
+  .programa td:first-child{width:4.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* DRUCK.
+   Standard: nur Deckblatt + Abschlussprodukt + Laufzettel.
+   body.imprimir-estacion: nur die gerade geoeffnete Station. */
+@media print{
+  header,.plano,footer,.btn,.acciones,#vista{display:none!important}
+  body.imprimir-libre #vista,body.imprimir-estacion #vista{display:block!important}
+  #intro{display:none!important}
+  body.imprimir-libre #zona-billete,body.imprimir-libre #propuesta,
+  body.imprimir-estacion #zona-billete,body.imprimir-estacion #propuesta{display:none!important}
+  body.imprimir-libre .encabezado-estacion,body.imprimir-estacion .encabezado-estacion{background:#fff!important;color:#10233A!important;border-bottom:3px solid #333}
+  textarea,input[type=text]{border:1px solid #999!important;height:auto}
+  body{background:#fff}
+  .tarjeta,.billete,.tarea{border:1px solid #999;break-inside:avoid}
+  .banda{background:#333!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ KOPF ============ -->
+<header>
+  <div class="wrap">
+    <p class="eyebrow">ESPAÑOL · 9BC · APÚNTATE 3 · UNIDAD 1</p>
+    <h1>ANTES Y AHORA</h1>
+    <p class="subtitulo">España: entre el mar y la montaña. Seis estaciones para repasar solos o en pareja todo lo que necesitáis de la Unidad 1.</p>
+    <div class="barra-cabecera">
+      <span class="pastilla">5 estaciones + 1 libre</span>
+      <span class="pastilla">Mín. 3 estaciones</span>
+      <span class="pastilla">A2+ / B1</span>
+      <span class="pastilla" id="pastilla-progreso">0 / 0</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ STRECKENPLAN (automatisch) ============ -->
+<section class="plano" id="plano">
+  <div class="wrap">
+    <h2>EL RECORRIDO</h2>
+    <p class="nota">El orden es libre. Haz clic en una estación para empezar. La estación 6 es para los grupos que terminen antes.</p>
+    <nav class="linea" id="linea" aria-label="Stationen"></nav>
+  </div>
+</section>
+
+<!-- ============ SZENARIO + REGELN: freier HTML-Text ============ -->
+<section class="bloque" id="intro">
+  <div class="wrap">
+    <div class="tarjeta situacion">
+      <h3>LA SITUACIÓN</h3>
+      <p>Vuestra clase prepara una página de periódico sobre una ciudad española: cómo era antes y cómo es hoy. Antes de escribirla, necesitáis las herramientas — y eso es lo que hay en estas estaciones.</p>
+      <ul>
+        <li>Trabajáis solos o en pareja, con el libro cerrado.</li>
+        <li>Cada estación dura unos veinte o veinticinco minutos. Hacéis por lo menos tres.</li>
+        <li>Si os atascáis: primero el compañero, después el Resumen (SB p. 22–23), y solo al final el profesor.</li>
+      </ul>
+      <p style="margin-top:12px"><strong>El encargo:</strong> al final rellenáis el cuadro de repaso y escribís vuestro artículo para la página de periódico.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>REGLAS DE TRABAJO</h3>
+      <ul style="margin:0;padding-left:18px">
+        <li>Primero pensad, después pulsad «Comprobar». Ver la solución antes no sirve de nada.</li>
+        <li><strong>Las tildes cuentan.</strong> Una palabra que solo falla por la tilde o la ñ se marca en naranja: casi, pero todavía no.</li>
+        <li>Después de cada tarea, una palabra en el protocolo de errores. Es vuestra lista para el examen.</li>
+        <li>Al terminar: imprimid la hoja de ruta.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATIONSANSICHT (automatisch) ============ -->
+<main id="vista" aria-live="polite">
+  <div class="encabezado-estacion" id="cab-estacion">
+    <div class="wrap">
+      <button class="volver" id="btn-volver">← ZURUECK ZUM PLAN</button>
+      <h2 id="titulo-estacion"></h2>
+      <p class="meta-estacion" id="meta-estacion"></p>
+    </div>
+  </div>
+  <div class="wrap" id="tareas"></div>
+</main>
+
+<!-- ============ ABSCHLUSSPRODUKT ============ -->
+<section class="bloque" id="propuesta">
+  <div class="wrap">
+    <h2>AL FINAL: LA PÁGINA DE PERIÓDICO</h2>
+    <p class="nota">Se hace al final de la segunda clase, con la hoja de ruta delante y el Resumen cerrado.</p>
+
+    <div class="tarjeta">
+      <h3>1 · CUADRO DE REPASO</h3>
+      <p class="instruccion">Tres ejemplos propios en cada casilla. No copiéis del libro: si no os sale ninguno, volved a esa estación.</p>
+      <div class="rejilla-mapa" id="mapa-mental"></div>
+      <div class="acciones"><span class="resultado" id="res-mapa"></span></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>2 · VUESTRO ARTÍCULO</h3>
+      <p class="instruccion">Seis frases para la página de periódico: ¿cómo era vuestro barrio, vuestro pueblo o vuestra ciudad antes y cómo es hoy? Usad el imperfecto, el presente y por lo menos dos veces «lo» (lo bueno, lo peor, lo que…).</p>
+      <textarea id="consejo-final" data-k="pt" placeholder="Antes, nuestro barrio…"></textarea>
+      <div class="acciones">
+        <button class="btn" id="btn-cerrar-propuesta">ENTREGAR</button>
+        <span class="resultado" id="res-propuesta"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAUFZETTEL (automatisch) ============ -->
+<section class="bloque" id="zona-billete">
+  <div class="wrap">
+    <h2>HOJA DE RUTA</h2>
+    <p class="nota">Vuestro avance y el protocolo de errores. Imprimidla al final y guardadla para preparar el examen.</p>
+    <div class="billete">
+      <div class="billete-cab">
+        <h2>HOJA DE RUTA · UNIDAD 1</h2>
+        <span class="sello" id="fecha-billete"></span>
+      </div>
+      <div class="banda"></div>
+      <div class="billete-cuerpo">
+        <div class="campo-nombre">
+          <label for="nombre" style="font-family:var(--dato);font-size:11px;letter-spacing:.12em;text-transform:uppercase">NOMBRE</label>
+          <input type="text" id="nombre" data-k="nombre" placeholder="Nombre y grupo">
+        </div>
+        <div id="filas-billete"></div>
+        <div class="acciones">
+          <button class="btn" onclick="window.print()">IMPRIMIR LA HOJA</button>
+          <button class="btn secundario" id="btn-reiniciar-todo">BORRARLO TODO (NUEVO GRUPO)</button>
+          <span class="resultado" id="estado-almacen"></span>
+        </div>
+        <p class="nota" style="margin:12px 0 0">Todo se guarda solo en este navegador y en este aparato. En un ordenador compartido, pulsad «Borrarlo todo» al final de la clase.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>9bc · ¡Apúntate! 3 · Unidad 1 · España: entre el mar y la montaña</span>
+    <span>01.10.2026</span>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   1 · OBERFLAECHENTEXTE
+   Alles, was die Maschinerie selbst schreibt. Fuer eine
+   deutschsprachige Lerntheke (Sport) hier uebersetzen —
+   sonst nichts weiter im Skript anfassen.
+   ========================================================== */
+const UI = {
+  progreso:      (h,t)=>`${h} / ${t} tareas`,
+  comprobar:     "Comprobar",
+  verSoluciones: "Ver soluciones",
+  reiniciar:     "Empezar de nuevo",
+  verSolucion:   "Ver una solución posible",
+  escuchar:      "▶ Escuchar",
+  escucharLento: "▶ Despacio",
+  casiTilde:     n => n===1 ? "1 palabra falla solo por la tilde o la ñ" : n+" palabras fallan solo por la tilde o la ñ",
+  parar:         "■ Parar",
+  verTexto:      "Ver el texto",
+  sinVoz:        "En este aparato no hay ninguna voz española instalada. Usad «Ver el texto» y leédselo en voz alta a vuestro compañero.",
+  escribeAqui:   "Escribe aquí tu texto…",
+  ayuda:         "Ayuda",
+  protocoloEt:   "Mi protocolo de errores — ¿qué me ha costado?",
+  protocoloPh:   "p. ej.: las formas de ser, la diferencia lo / lo que, las tildes…",
+  autoevalEt:    "Autoevaluación",
+  autoevalNotas: ["Lo tengo","Casi","Necesito ayuda"],
+  colA:          "Columna A",
+  colB:          "Columna B",
+  resCorrectas:  (b,n)=>`${b} de ${n} correctas`,
+  resParejas:    (b,n)=>`${b} de ${n} parejas`,
+  resTodas:      "Todo correcto",
+  resMemoria:    (b,n,i)=>`${b} de ${n} parejas · ${i} intentos`,
+  resMemoriaFin: (i)=>`Completo — ${i} intentos`,
+  resOrden:      (b,n)=>`${b} de ${n} en el sitio correcto`,
+  resColumna:    (b,n)=>`${b} de ${n} en la columna correcta`,
+  filaProducto:  "Producto final",
+  productoOk:    "entregado",
+  productoNo:    "pendiente",
+  estacionOk:    "✓ hecha",
+  total:         "Total",
+  resMapa:       (a,b)=>`${a} de ${b} casillas`,
+  falta:         l=>"Todavía falta: " + l.join(", ") + ".",
+  productoCerrado:"Producto entregado. Ya podéis imprimir la hoja de ruta.",
+  libreEntregar: "Entregar la estación",
+  libreImprimir: "Imprimir la estación",
+  libreFalta:    "Falta el título o la hoja de soluciones.",
+  libreOk:       "Estación entregada. Imprimidla junto con la hoja de ruta.",
+  imprimirEstacion:"Imprimir esta estación"
+};
+
+/* ==========================================================
+   2 · INHALTE  >>> HIER ARBEITEST DU <<<
+   ----------------------------------------------------------
+   STATION:
+   {
+     id:"kurz-eindeutig",        // Pflicht, ohne Leerzeichen
+     nombre:"Anzeigename",       // Pflicht, kurz (max. ~11 Zeichen/Zeile)
+     color:"#38A3DC",            // Pflicht, Stationsfarbe
+     claro:false,                // true bei hellen Farben (Text wird dunkel)
+     acento:"#A8850A",           // optional: dunklere Variante fuer Text auf Weiss
+     minutos:20,                 // Zeitrichtwert
+     objetivo:"Ich kann …",      // Lernziel, erscheint im Stationskopf
+     obras:false,                // true = gestrichelter Kreis im Plan
+     libre:false,                // true = Selbstbau-Station (ohne tareas)
+     tareas:[ … ]
+   }
+
+   AUFGABENTYPEN — gemeinsame Felder:
+     tipo, titulo, etiqueta (optional), instruccion,
+     texto (optional: Quellentext ueber der Aufgabe)
+
+   quiz       preguntas:[{p:"Frage", op:["A","B","C"], c:0}]
+              c = Index der richtigen Option (0-basiert!)
+   huecos     banco:["wort","wort"]  (optional, Wortspeicher)
+              ACHTUNG: Akzente und n-Tilde werden mitgeprueft.
+              Ein Wort, das nur daran scheitert, wird orange
+              markiert ("casi") und zaehlt NICHT als richtig.
+              frases:[{a:"Text vor ", h:["loesung","alt"], b:" Text danach"}]
+              h = Array erlaubter Loesungen; Akzente/Gross-klein egal
+   emparejar  columnas:["Titel A","Titel B"]  (optional)
+              pares:[["links","rechts"], …]
+   memoria    pares:[["Karte A","Karte B"], …]   (4–8 Paare)
+   ordenar    elementos:["1.","2.","3."]  in der RICHTIGEN Reihenfolge
+   clasificar categorias:["Sp1","Sp2"]
+              elementos:[["Begriff", 0], …]   Zahl = Spaltenindex
+   escuchar   audio:"Vorlesetext"  +  preguntas wie bei quiz
+   escribir   ayuda:"Satzbausteine"  +  solucion:"Musterloesung"
+
+   ACHTUNG: Bei quiz/huecos/emparejar/memoria/ordenar/clasificar
+   zaehlt eine Aufgabe erst bei 100 % als erledigt. Bei escribir
+   genuegt ein Klick auf die Selbsteinschaetzung.
+   ========================================================== */
+const ESTACIONES = [
+
+  /* ---------------- 1 · pretérito imperfecto ---------------- */
+  {
+    id:"imperfecto", nombre:"Antes era…", color:"#38A3DC", claro:false,
+    minutos:25,
+    objetivo:"Puedo contar cómo era antes un lugar o mi vida, y compararlo con hoy.",
+    tareas:[
+      {
+        tipo:"huecos", titulo:"El pueblo de Marta", etiqueta:"Practicar",
+        instruccion:"Marta cuenta cómo era su pueblo hace treinta años. Completa con el pretérito imperfecto. ¡Ojo con las tildes!",
+        texto:"Marta tiene cuarenta y cinco años y vive en un pueblo de la costa.\nHoy hay hoteles y turistas, pero antes todo era diferente.",
+        banco:["era","trabajaban","iba","teníamos","lavaba","se divertían","veíais","estaba"],
+        frases:[
+          {a:"Antes mi pueblo ", h:["era"], b:" mucho más pequeño."},
+          {a:"Mis abuelos ", h:["trabajaban"], b:" en el campo todos los días."},
+          {a:"Yo ", h:["iba"], b:" a la escuela a pie."},
+          {a:"En aquella época nosotros no ", h:["teníamos"], b:" internet en casa."},
+          {a:"Mi madre ", h:["lavaba"], b:" la ropa en el río."},
+          {a:"Los jóvenes ", h:["se divertían"], b:" en la plaza los domingos."},
+          {a:"Vosotros ", h:["veíais"], b:" el mar desde la ventana, ¿verdad?"},
+          {a:"Entonces la playa ", h:["estaba"], b:" sucia; hoy en día está limpia."}
+        ]
+      },
+      {
+        tipo:"clasificar", titulo:"¿Antes o ahora?", etiqueta:"Ordenar",
+        instruccion:"Primero haz clic en la expresión, después en la columna.",
+        categorias:["ANTES · imperfecto","AHORA · presente"],
+        elementos:[
+          ["antes",0],["entonces",0],["en aquella época",0],["cuando era pequeño/-a",0],
+          ["hoy en día",1],["actualmente",1],["de momento",1],["ahora mismo",1]
+        ]
+      },
+      {
+        tipo:"escuchar", titulo:"Doña Carmen se acuerda", etiqueta:"Escuchar",
+        instruccion:"Escucha dos veces y contesta. Con «Despacio» lo oyes frase por frase.",
+        audio:"Hola, me llamo Carmen y tengo setenta y ocho años. Cuando yo era joven, mi ciudad era muy diferente. No teníamos museos y casi no venían turistas. Mi padre era pescador y salía al mar cada mañana muy temprano. Mi madre trabajaba en casa y lavaba la ropa en el río. Los domingos íbamos a la playa, pero el agua estaba sucia por la industria. Hoy en día todo está más limpio y vienen muchos turistas. Para mí, lo mejor de ahora es la playa; lo peor es que todo es más caro.",
+        preguntas:[
+          {p:"¿Qué NO tenía la ciudad cuando Carmen era joven?", op:["Museos y turistas","Playa y mar","Industria"], c:0},
+          {p:"¿Qué hacía el padre de Carmen?", op:["Trabajaba en la industria","Pescaba en el mar","Llevaba turistas por la ciudad"], c:1},
+          {p:"¿Qué le parece peor a Carmen de la vida de hoy?", op:["Que el agua está sucia","Que no hay turistas","Que la vida es más cara"], c:2}
+        ]
+      },
+      {
+        tipo:"escribir", titulo:"Cuando tenía ocho años", etiqueta:"Escribir",
+        instruccion:"Escribe cinco frases sobre tu vida cuando tenías ocho años. Usa el imperfecto y por lo menos dos marcadores temporales.",
+        ayuda:"Cuando tenía ocho años… · Todos los días… · En aquella época… · Mis padres… · Antes… , pero ahora…",
+        solucion:"Ejemplo:\nCuando tenía ocho años, vivía en un piso pequeño con mis padres.\nTodos los días iba al colegio en bici y volvía a las dos.\nEn aquella época jugaba al fútbol con mis vecinos en la calle.\nMis padres trabajaban mucho y los sábados íbamos a casa de mis abuelos.\nAntes no tenía móvil, pero ahora lo uso todos los días."
+      }
+    ]
+  },
+
+  /* ---------------- 2 · lo + adjetivo · lo · lo que ---------------- */
+  {
+    id:"lo", nombre:"Todo lo de «lo»", color:"#E0272E", claro:false,
+    minutos:25,
+    objetivo:"Puedo usar lo + adjetivo, el pronombre lo y lo que para decir qué me gusta y qué no.",
+    tareas:[
+      {
+        tipo:"emparejar", titulo:"La familia de «lo»", etiqueta:"Relacionar",
+        instruccion:"Haz clic primero a la izquierda y después a la derecha.",
+        columnas:["Español","Alemán"],
+        pares:[
+          ["lo bueno","das Gute"],
+          ["lo malo","das Schlechte"],
+          ["lo mejor","das Beste"],
+          ["lo peor","das Schlimmste"],
+          ["lo único","das Einzige"],
+          ["lo positivo","das Positive"],
+          ["lo que más me gusta","was mir am besten gefällt"]
+        ]
+      },
+      {
+        tipo:"quiz", titulo:"¿Lo, lo que o lo + adjetivo?", etiqueta:"Elegir",
+        instruccion:"Elige la opción correcta.",
+        preguntas:[
+          {p:"—¿Sabes que Gonzalo vive ahora en la ciudad? —Sí, ya ___ sé.", op:["lo","le","la"], c:0},
+          {p:"___ más me gusta de mi pueblo es la gente.", op:["El que","Lo que","La que"], c:1},
+          {p:"En la ciudad, ___ malo es el alquiler.", op:["lo","el","la"], c:0},
+          {p:"Amaia dice que en el pueblo hay cotilleos, y es verdad: ___ es.", op:["la","le","lo"], c:2},
+          {p:"No entiendo ___ dice tu hermano.", op:["lo","el que","lo que"], c:2}
+        ]
+      },
+      {
+        tipo:"huecos", titulo:"Contesta como Amaia", etiqueta:"Practicar",
+        instruccion:"Completa con lo, lo que o lo + adjetivo. ¡Ojo con las tildes!",
+        banco:["lo","lo que","lo único"],
+        frases:[
+          {a:"—¿Sabes que Gonzalo se muda? —Sí, ya ", h:["lo"], b:" sé."},
+          {a:"", h:["lo que"], b:" más me gusta del pueblo es la libertad."},
+          {a:"En la ciudad, ", h:["lo"], b:" peor es el alquiler."},
+          {a:"—¿Vas a mudarte a Madrid? —Todavía no ", h:["lo"], b:" sé."},
+          {a:"", h:["lo"], b:" bueno de mi barrio es que hay muchos bares."},
+          {a:"No entiendo ", h:["lo que"], b:" dice mi hermano pequeño."},
+          {a:"—¿Es cierto que Amaia vive en un pueblo? —Sí, ", h:["lo"], b:" es."},
+          {a:"", h:["lo único"], b:" que no me gusta del pueblo es el cotilleo."}
+        ]
+      },
+      {
+        tipo:"escribir", titulo:"¿Pueblo o ciudad?", etiqueta:"Escribir",
+        instruccion:"Escribe cuatro frases sobre el sitio donde vives: dos con lo + adjetivo y dos con lo que.",
+        ayuda:"Lo mejor de… es… · Lo peor es que… · Lo que más me gusta es… · Lo que no me gusta nada es…",
+        solucion:"Ejemplo:\nLo mejor de mi barrio es que está cerca del centro.\nLo peor es que por la noche hay mucho ruido.\nLo que más me gusta es el parque, porque quedo allí con mis amigos.\nLo que no me gusta nada es el autobús: pasa solo cada media hora."
+      }
+    ]
+  },
+
+  /* ---------------- 3 · desde · hace · desde hace · acabar de ---------------- */
+  {
+    id:"tiempo", nombre:"¿Desde cuándo?", color:"#F2C500", acento:"#A8850A", claro:true,
+    minutos:20,
+    objetivo:"Puedo decir desde cuándo hago algo, cuánto hace que pasó y qué acabo de hacer.",
+    tareas:[
+      {
+        tipo:"ordenar", titulo:"La vida de Iker", etiqueta:"Ordenar",
+        instruccion:"Iker se presenta. Haz clic en las frases desde lo más antiguo hasta lo más reciente.",
+        elementos:[
+          "Hace doce años nací en un pueblo pequeño de Galicia.",
+          "Hace cinco años mi familia se mudó a Bilbao.",
+          "Estudio en este instituto desde septiembre del año pasado.",
+          "Desde hace dos meses juego en el equipo del colegio.",
+          "Acabo de llegar a casa."
+        ]
+      },
+      {
+        tipo:"huecos", titulo:"desde · hace · desde hace", etiqueta:"Practicar",
+        instruccion:"Completa las frases. Piensa: ¿momento o período? ¿desde cuándo o cuánto tiempo hace?",
+        frases:[
+          {a:"Conozco a Amaia ", h:["desde hace"], b:" tres años."},
+          {a:"", h:["hace"], b:" dos semanas fuimos a Santiago de Compostela."},
+          {a:"Vivo en Bilbao ", h:["desde"], b:" 2020."},
+          {a:"Mi hermano estudia español ", h:["desde hace"], b:" seis meses."},
+          {a:"", h:["hace"], b:" un año que no veo a mis primos."},
+          {a:"Estamos esperando aquí ", h:["desde"], b:" las nueve de la mañana."},
+          {a:"Mis padres compraron la casa ", h:["hace"], b:" diez años."},
+          {a:"No hablo con él ", h:["desde"], b:" el verano."}
+        ]
+      },
+      {
+        tipo:"quiz", titulo:"acabar de · ir a", etiqueta:"Elegir",
+        instruccion:"Elige la forma correcta.",
+        preguntas:[
+          {p:"—¿Ya has comido? —Sí, ___ comer.", op:["acabo de","voy a","acababa de"], c:0},
+          {p:"Mañana ___ visitar el Museo Guggenheim.", op:["acabamos de","vamos a","íbamos a"], c:1},
+          {p:"¿Adónde ___ vosotros los domingos?", op:["vais","van","vamos"], c:0},
+          {p:"Mis padres ___ llegar de Madrid; están cansadísimos.", op:["van a","acaban de","acabáis de"], c:1},
+          {p:"El tren ___ salir. ¡Corre!", op:["acaba de","va a","acabo de"], c:1}
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 4 · pueblo y ciudad: vocabulario y argumentos ---------------- */
+  {
+    id:"pueblo", nombre:"Pueblo o ciudad", color:"#1F7A45", claro:false,
+    minutos:25,
+    objetivo:"Puedo dar razones a favor y en contra de vivir en el pueblo o en la ciudad.",
+    tareas:[
+      {
+        tipo:"memoria", titulo:"Vocabulario del reportaje", etiqueta:"Memory",
+        instruccion:"Buscad las parejas español – alemán.",
+        pares:[
+          ["el alquiler","die Miete"],
+          ["el cotilleo","der Tratsch"],
+          ["la libertad","die Freiheit"],
+          ["la mudanza","der Umzug"],
+          ["el sitio","der Ort, der Platz"],
+          ["los mayores","die Erwachsenen"],
+          ["la razón","der Grund"],
+          ["el vistazo","der (flüchtige) Blick"]
+        ]
+      },
+      {
+        tipo:"clasificar", titulo:"¿Dónde pasa esto?", etiqueta:"Ordenar",
+        instruccion:"Primero la frase, después la columna.",
+        categorias:["EN EL PUEBLO","EN LA CIUDAD"],
+        elementos:[
+          ["Todo el mundo te conoce.",0],
+          ["Hay cotilleos sobre todos.",0],
+          ["Los vecinos siempre te ayudan.",0],
+          ["No hay muchas tiendas ni bares.",0],
+          ["El alquiler es muy caro.",1],
+          ["Hay metro y autobuses a todas horas.",1],
+          ["Puedes hacer muchas actividades diferentes.",1],
+          ["Casi nadie conoce a sus vecinos.",1]
+        ]
+      },
+      {
+        tipo:"ordenar", titulo:"Un texto con orden", etiqueta:"Ordenar",
+        instruccion:"Haz clic en las frases en el orden correcto. Fíjate en los conectores.",
+        elementos:[
+          "Por un lado, en la ciudad hay muchas más actividades para los jóvenes.",
+          "Además, puedes ir a todas partes en metro o en autobús.",
+          "Por otro lado, el alquiler es mucho más caro que en el pueblo.",
+          "En cambio, en el pueblo todo el mundo te conoce y te ayuda.",
+          "Por eso, para mí lo mejor es vivir cerca de la ciudad, pero en un sitio pequeño."
+        ]
+      },
+      {
+        tipo:"escribir", titulo:"Tu respuesta al reportaje", etiqueta:"Escribir",
+        instruccion:"¿Dónde prefieres vivir, en un pueblo o en una ciudad? Escribe seis frases con por lo menos cuatro conectores.",
+        ayuda:"Por un lado… · Por otro lado… · Además… · En cambio… · Incluso… · Por eso… · Para mí, lo mejor / lo peor es…",
+        solucion:"Ejemplo:\nYo prefiero vivir en la ciudad, aunque entiendo a Amaia.\nPor un lado, aquí puedo ir al cine, al polideportivo o a casa de mis amigos sin coche.\nAdemás, hay institutos y bibliotecas cerca.\nPor otro lado, es verdad que todo es más caro y que casi nadie conoce a sus vecinos.\nEn cambio, en el pueblo de mis abuelos la gente se ayuda, pero no hay nada que hacer los fines de semana.\nPor eso, para mí lo mejor sería vivir en un barrio tranquilo de una ciudad."
+      }
+    ]
+  },
+
+  /* ---------------- 5 · España: geografía, lenguas, donde, uno/-a ---------------- */
+  {
+    id:"espana", nombre:"España a fondo", color:"#7A3E9D", claro:false,
+    minutos:20,
+    objetivo:"Puedo hablar de las particularidades de España y decir dónde está o pasa algo.",
+    tareas:[
+      {
+        tipo:"quiz", titulo:"¿Sabías que…?", etiqueta:"Elegir",
+        instruccion:"Elige la respuesta correcta.",
+        preguntas:[
+          {p:"Santiago de Compostela es la ciudad ___ termina el Camino.", op:["donde","cuando","quien"], c:0},
+          {p:"—¿Hay museos famosos en Bilbao? —Sí, ___ de ellos es el Guggenheim.", op:["un","una","uno"], c:2},
+          {p:"El Teide, el pico más alto de España, está en…", op:["Galicia","Tenerife","Navarra"], c:1},
+          {p:"Además del castellano, en España se hablan el gallego, el vasco y el…", op:["portugués","italiano","catalán"], c:2},
+          {p:"El desierto de Tabernas está en el ___ de España.", op:["norte","sureste","noroeste"], c:1}
+        ]
+      },
+      {
+        tipo:"escuchar", titulo:"El Camino de Santiago", etiqueta:"Escuchar",
+        instruccion:"Escucha dos veces y contesta. Con «Despacio» lo oyes frase por frase.",
+        audio:"El Camino de Santiago es una ruta muy antigua. Cada año, miles de peregrinos caminan hasta la catedral de Santiago de Compostela, en el noroeste de España. Algunos empiezan en Francia y caminan más de setecientos kilómetros. Otros hacen solo la última parte, unos cien kilómetros. La mayoría llega a pie, pero también se puede hacer el Camino en bicicleta o a caballo. Al final, en la catedral, los peregrinos reciben un papel que se llama la Compostela.",
+        preguntas:[
+          {p:"¿Cuántos kilómetros caminan los que empiezan en Francia?", op:["Más de setecientos","Unos cien","Unos doscientos"], c:0},
+          {p:"¿Cómo se puede hacer el Camino además de a pie?", op:["En coche o en tren","En bicicleta o a caballo","Solo en autobús"], c:1},
+          {p:"¿Qué es la Compostela?", op:["Una catedral","Una ciudad de Francia","Un papel que reciben los peregrinos"], c:2}
+        ]
+      },
+      {
+        tipo:"emparejar", titulo:"Un país, muchas caras", etiqueta:"Relacionar",
+        instruccion:"Haz clic primero a la izquierda y después a la derecha.",
+        columnas:["¿Qué es?","Explicación"],
+        pares:[
+          ["el Teide","el pico más alto de España, en Tenerife"],
+          ["el gallego","la lengua de Galicia"],
+          ["el vasco","la lengua del País Vasco"],
+          ["el catalán","la lengua de Cataluña"],
+          ["el Congreso","el sitio donde trabajan los diputados"],
+          ["Tabernas","un desierto en el sureste de Andalucía"],
+          ["Don Felipe VI","el rey de España"]
+        ]
+      },
+      {
+        tipo:"huecos", titulo:"¿Dónde y cuál?", etiqueta:"Practicar",
+        instruccion:"Completa con donde, que o uno / una.",
+        banco:["donde","que","uno / una"],
+        frases:[
+          {a:"Santiago es la ciudad ", h:["donde"], b:" termina el Camino."},
+          {a:"El Camino es una ruta ", h:["que"], b:" tiene más de mil años."},
+          {a:"El País Vasco es la región ", h:["donde"], b:" se juega a la pelota vasca."},
+          {a:"En mi clase hay ", h:["uno","una"], b:" que habla catalán en casa."},
+          {a:"Tabernas es un sitio ", h:["donde"], b:" casi nunca llueve."},
+          {a:"El Congreso es el edificio ", h:["donde"], b:" los diputados toman decisiones."}
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 6 · estación libre ---------------- */
+  {
+    id:"libre", nombre:"Vuestra estación", color:"#6E7B8B", claro:false,
+    obras:true, minutos:45,
+    objetivo:"Construimos una estación para el resto de la clase y entregamos también la solución.",
+    libre:true,
+    libreIntro:{
+      titulo:"Construid vuestra propia estación",
+      etiqueta:"Trabajo en grupo",
+      texto:"Esta estación está vacía a propósito. Vuestro grupo la construye para el resto del curso. Al final la imprimís y la dejáis en la mesa para los demás.",
+      temas:"El superlativo · Los conectores (por un lado, en cambio…) · El vocabulario de la Unidad 1 · Las lenguas de España · La vida antes y ahora · acabar de + infinitivo",
+      condiciones:"Condiciones: tres tareas de tipos diferentes, un cuadro de vocabulario con ocho entradas y una hoja de soluciones."
+    },
+    libreCampos:[
+      ["titulo","Título de la estación","Corto y claro.",false],
+      ["objetivo","Objetivo","Empieza con «Puedo …».",false],
+      ["t1","Tarea 1 — comprender","Un texto corto (vuestro, no del libro) con preguntas.",true],
+      ["t2","Tarea 2 — practicar","Relacionar, completar huecos, ordenar…",true],
+      ["t3","Tarea 3 — producir","Algo que los demás tengan que escribir o decir.",true],
+      ["voc","Cuadro de vocabulario","Ocho entradas español – alemán.",true],
+      ["sol","Hoja de soluciones","Sin ella la estación no funciona.",true]
+    ],
+    libreControl:[
+      "Las tres tareas son de tipos diferentes.",
+      "Hemos comprobado la ortografía y las tildes.",
+      "Las instrucciones se entienden sin explicación oral.",
+      "La hoja de soluciones está completa.",
+      "Hemos probado la estación nosotros mismos: se hace en veinte minutos."
+    ]
+  }
+
+];
+
+/* ==========================================================
+   3 · ABSCHLUSSPRODUKT — Datenzeilen
+   Wird ignoriert, wenn der Block #propuesta geloescht ist.
+   ========================================================== */
+const PRODUCTO = {
+  casillas:[
+    ["pretérito imperfecto","era, trabajaba…"],
+    ["antes vs. ahora","entonces / hoy en día…"],
+    ["lo + adjetivo","lo bueno, lo peor…"],
+    ["el pronombre lo · lo que","Ya lo sé…"],
+    ["desde · hace · desde hace","desde 2020…"],
+    ["donde · uno/-a","la ciudad donde…"]
+  ],
+  camposPorCasilla:3,
+
+  franjas:[],
+  columnas:[],
+
+  gastos:[],
+  moneda:"€",
+  presupuestoMax:0,
+  msgResto:  r=>`Quedan ${r}.`,
+  msgFaltan: r=>`Atención: ${r} de más.`,
+
+  minMapa:12,
+  minPrograma:0,
+  minTexto:200,
+  etMapa:"el cuadro de repaso",
+  etPrograma:"el programa",
+  etTexto:"el artículo"
+};
+
+/* ==========================================================
+   4 · SPEICHERUNG
+   Eingaben und Fortschritt liegen im localStorage des Browsers.
+   Nichts verlaesst das Geraet, es geht kein Server mit.
+
+   clave: Fuer JEDE Lerntheke aendern. Ueber file:// teilen sich
+   alle lokal geoeffneten HTML-Dateien denselben Speicherraum —
+   ohne eigenen Schluessel ueberschreibt die naechste Lerntheke
+   die Daten der vorigen.
+   ========================================================== */
+const ALMACEN = {
+  clave:"lerntheke:9bc-ap3-u1:v1",
+  activo:true,
+  datos:{},
+  msgOk:"gespeichert",
+  msgAus:"Speichern nicht moeglich — Eingaben gehen beim Schliessen verloren.",
+  msgReiniciar:"Wirklich alle Eingaben und den ganzen Fortschritt loeschen?"
+};
+
+/* ==========================================================
+   ===== AB HIER: MASCHINERIE. NORMALERWEISE NICHT AENDERN. ==
+   ========================================================== */
+
+function cargarAlmacen(){
+  try{
+    const raw = localStorage.getItem(ALMACEN.clave);
+    ALMACEN.datos = raw ? JSON.parse(raw) : {};
+  }catch(e){ ALMACEN.activo=false; ALMACEN.datos={}; }
+}
+let temporizadorGuardado = null;
+function guardarAlmacen(){
+  if(!ALMACEN.activo) return;
+  clearTimeout(temporizadorGuardado);
+  temporizadorGuardado = setTimeout(()=>{
+    try{
+      localStorage.setItem(ALMACEN.clave, JSON.stringify(ALMACEN.datos));
+      mostrarEstadoAlmacen(ALMACEN.msgOk);
+    }catch(e){ ALMACEN.activo=false; mostrarEstadoAlmacen(ALMACEN.msgAus,true); }
+  }, 300);
+}
+function setDato(k,v){ ALMACEN.datos[k]=v; guardarAlmacen(); }
+function getDato(k){ return ALMACEN.datos[k]; }
+
+function mostrarEstadoAlmacen(txt, malo){
+  const s = document.getElementById("estado-almacen");
+  if(!s) return;
+  s.textContent = txt;
+  s.className = "resultado" + (malo?" mal":"");
+}
+
+function restaurarCampos(root){
+  root.querySelectorAll("[data-k]").forEach(el=>{
+    const v = ALMACEN.datos[el.dataset.k];
+    if(v===undefined) return;
+    if(el.type==="checkbox") el.checked = !!v; else el.value = v;
+  });
+}
+
+function guardarEstado(){
+  ALMACEN.datos.__estado = {};
+  ESTACIONES.forEach(e=>{ ALMACEN.datos.__estado[e.id] = [...estado[e.id].hechas]; });
+  ALMACEN.datos.__producto = productoCerrado;
+  guardarAlmacen();
+}
+function restaurarEstado(){
+  const s = ALMACEN.datos.__estado || {};
+  ESTACIONES.forEach(e=>{
+    (s[e.id]||[]).forEach(i=>{ if(i < estado[e.id].total) estado[e.id].hechas.add(i); });
+  });
+  productoCerrado = !!ALMACEN.datos.__producto;
+}
+
+document.addEventListener("input", e=>{
+  const el = e.target;
+  if(!el.dataset || !el.dataset.k) return;
+  setDato(el.dataset.k, el.type==="checkbox" ? el.checked : el.value);
+  if(el.dataset.err !== undefined) pintarBillete();
+});
+document.addEventListener("change", e=>{
+  const el = e.target;
+  if(el.dataset && el.dataset.k && el.type==="checkbox") setDato(el.dataset.k, el.checked);
+});
+
+const TIPO_ETIQUETA = {
+  quiz:"Lesen", huecos:"Ueben", emparejar:"Zuordnen", memoria:"Memory",
+  ordenar:"Sortieren", clasificar:"Ordnen", escuchar:"Hoeren", escribir:"Schreiben"
+};
+
+const estado = {};
+ESTACIONES.forEach(e=>{ estado[e.id] = {hechas:new Set(), total: e.libre ? 1 : e.tareas.length}; });
+const TOTAL_TAREAS = ESTACIONES.reduce((s,e)=>s+(e.libre?1:e.tareas.length),0);
+
+const $ = s=>document.querySelector(s);
+const hayProducto = !!$("#propuesta");
+/* limpia = alles ausser Akzenten vereinheitlichen (Gross/klein, Satzzeichen, Leerraum)
+   sinTilde = zusaetzlich Akzente und n-Tilde entfernen -> nur fuer die "fast richtig"-Erkennung.
+   norm bleibt als Alias erhalten. Geaendert 2026-09-03: Akzente zaehlen jetzt. */
+const limpia = t => (t||"").toString().trim().toLowerCase()
+  .replace(/[.,;:!¡?¿"']/g,"").replace(/\s+/g," ");
+const sinTilde = t => limpia(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const norm = sinTilde;
+const barajar = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function marcar(estId, idx){
+  estado[estId].hechas.add(idx);
+  guardarEstado();
+  pintarPlano(); pintarBillete();
+}
+
+/* ---------- Streckenplan ---------- */
+function pintarPlano(){
+  const cont = $("#linea");
+  cont.innerHTML = "";
+  ESTACIONES.forEach((e,i)=>{
+    const st = estado[e.id];
+    const b = document.createElement("button");
+    b.className = "parada" + (st.hechas.size>=st.total ? " hecha":"") + (e.obras?" obras":"");
+    b.style.setProperty("--c", e.color);
+    b.innerHTML = `<span class="disco">${i+1}</span>
+      <span class="rotulo">${esc(e.nombre)}</span>
+      <span class="contador">${st.hechas.size}/${st.total}</span>`;
+    b.onclick = ()=>abrir(i);
+    cont.appendChild(b);
+  });
+  const hechas = ESTACIONES.reduce((s,e)=>s+estado[e.id].hechas.size,0);
+  $("#pastilla-progreso").textContent = UI.progreso(hechas, TOTAL_TAREAS);
+}
+
+/* ---------- Station oeffnen ---------- */
+function abrir(i){
+  const e = ESTACIONES[i];
+  const vista = $("#vista");
+  vista.classList.add("abierta");
+  document.documentElement.style.setProperty("--linea", e.acento || e.color);
+  const cab = $("#cab-estacion");
+  cab.style.background = e.color;
+  cab.classList.toggle("claro", !!e.claro);
+  $("#titulo-estacion").textContent = (i+1) + " · " + e.nombre;
+  $("#meta-estacion").textContent = "≈ " + e.minutos + " min · " + e.objetivo;
+  const cont = $("#tareas");
+  cont.innerHTML = "";
+  if(e.libre){ pintarLibre(cont, e); }
+  else{ e.tareas.forEach((t,j)=> cont.appendChild(pintarTarea(e,t,i,j)) ); }
+  const dr = document.createElement("div");
+  dr.className = "acciones";
+  dr.appendChild(boton(UI.imprimirEstacion, ()=>{
+    document.body.classList.add("imprimir-estacion");
+    window.print();
+    setTimeout(()=>document.body.classList.remove("imprimir-estacion"),600);
+  }, true));
+  cont.appendChild(dr);
+  restaurarCampos(cont);
+  vista.scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("#btn-volver").onclick = ()=>{ $("#vista").classList.remove("abierta"); $("#plano").scrollIntoView({behavior:"smooth"}); };
+
+/* ---------- Aufgabenrahmen ---------- */
+function pintarTarea(est, t, i, j){
+  const art = document.createElement("article");
+  art.className = "tarea";
+  art.innerHTML = `<div class="tarea-cab">
+      <span class="num">${i+1}.${j+1}</span>
+      <h3>${esc(t.titulo)}</h3>
+      <span class="tipo">${esc(t.etiqueta || TIPO_ETIQUETA[t.tipo] || "")}</span>
+    </div>
+    <p class="instruccion">${t.instruccion}</p>`;
+  if(t.texto) art.insertAdjacentHTML("beforeend", `<div class="texto-fuente">${t.texto}</div>`);
+  const cuerpo = document.createElement("div");
+  art.appendChild(cuerpo);
+  const render = {quiz:hazQuiz, huecos:hazHuecos, emparejar:hazEmparejar, memoria:hazMemoria,
+    ordenar:hazOrdenar, escuchar:hazEscuchar, escribir:hazEscribir, clasificar:hazClasificar}[t.tipo];
+  if(render) render(cuerpo, t, est.id, j);
+  else cuerpo.innerHTML = `<p class="resultado mal">Unbekannter Aufgabentyp: ${esc(t.tipo)}</p>`;
+  art.appendChild(protocolo(est.id, j));
+  return art;
+}
+
+function protocolo(estId, j){
+  const d = document.createElement("div");
+  d.className = "protocolo";
+  d.innerHTML = `<label for="err-${estId}-${j}">${UI.protocoloEt}</label>
+    <input type="text" id="err-${estId}-${j}" data-err="${estId}" data-k="err:${estId}:${j}" placeholder="${UI.protocoloPh}">`;
+  return d;
+}
+function acciones(...nodos){
+  const d = document.createElement("div");
+  d.className = "acciones";
+  nodos.forEach(n=>d.appendChild(n));
+  return d;
+}
+function boton(txt, fn, sec){
+  const b = document.createElement("button");
+  b.className = "btn" + (sec?" secundario":"");
+  b.textContent = txt; b.onclick = fn;
+  return b;
+}
+function marcador(){
+  const s = document.createElement("span");
+  s.className = "resultado";
+  return s;
+}
+
+/* ---------- quiz ---------- */
+function hazQuiz(cont, t, estId, j){
+  const sel = {};
+  t.preguntas.forEach((q,qi)=>{
+    const d = document.createElement("div");
+    d.className = "pregunta";
+    d.innerHTML = `<p>${qi+1}. ${esc(q.p)}</p>`;
+    q.op.forEach((o,oi)=>{
+      const b = document.createElement("button");
+      b.className = "opcion"; b.textContent = o;
+      b.onclick = ()=>{
+        [...d.querySelectorAll(".opcion")].forEach(x=>x.classList.remove("elegida"));
+        b.classList.add("elegida"); sel[qi]=oi;
+      };
+      d.appendChild(b);
+    });
+    cont.appendChild(d);
+  });
+  const res = marcador();
+  cont.appendChild(acciones(
+    boton(UI.comprobar, ()=>{
+      let bien=0;
+      t.preguntas.forEach((q,qi)=>{
+        const opts = cont.querySelectorAll(".pregunta")[qi].querySelectorAll(".opcion");
+        opts.forEach(o=>o.classList.remove("correcta","fallo","elegida"));
+        if(sel[qi]===undefined) return;
+        if(sel[qi]===q.c){ opts[sel[qi]].classList.add("correcta"); bien++; }
+        else { opts[sel[qi]].classList.add("fallo"); opts[q.c].classList.add("correcta"); }
+      });
+      res.textContent = UI.resCorrectas(bien, t.preguntas.length);
+      res.className = "resultado " + (bien===t.preguntas.length?"ok":"mal");
+      if(bien===t.preguntas.length) marcar(estId,j);
+    }), res));
+}
+
+/* ---------- huecos ---------- */
+function hazHuecos(cont, t, estId, j){
+  if(t.banco){
+    const b = document.createElement("div");
+    b.className = "banco";
+    barajar([...t.banco]).forEach(w=>{
+      const s = document.createElement("span"); s.className="ficha"; s.textContent=w; b.appendChild(s);
+    });
+    cont.appendChild(b);
+  }
+  t.frases.forEach((f,fi)=>{
+    const p = document.createElement("p");
+    p.className = "hueco-frase";
+    p.innerHTML = `${fi+1}. ${f.a}<input class="hueco" type="text" data-i="${fi}" data-k="h:${estId}:${j}:${fi}" autocomplete="off">${f.b}`;
+    cont.appendChild(p);
+  });
+  const res = marcador();
+  cont.appendChild(acciones(
+    boton(UI.comprobar, ()=>{
+      let bien=0, casi=0;
+      cont.querySelectorAll("input.hueco").forEach(inp=>{
+        const sol = t.frases[+inp.dataset.i].h;
+        inp.classList.remove("correcta","fallo","casi");
+        if(sol.some(s=>limpia(s)===limpia(inp.value))){ inp.classList.add("correcta"); bien++; }
+        else if(inp.value.trim() && sol.some(s=>sinTilde(s)===sinTilde(inp.value))){ inp.classList.add("casi"); casi++; }
+        else inp.classList.add("fallo");
+      });
+      res.textContent = UI.resCorrectas(bien, t.frases.length) + (casi ? " · " + UI.casiTilde(casi) : "");
+      res.className = "resultado " + (bien===t.frases.length ? "ok" : (casi && !(t.frases.length-bien-casi) ? "casi" : "mal"));
+      if(bien===t.frases.length) marcar(estId,j);
+    }),
+    boton(UI.verSoluciones, ()=>{
+      cont.querySelectorAll("input.hueco").forEach(inp=>{
+        inp.value = t.frases[+inp.dataset.i].h[0]; inp.classList.remove("fallo");
+        setDato(inp.dataset.k, inp.value);
+      });
+    }, true), res));
+}
+
+/* ---------- emparejar ---------- */
+function hazEmparejar(cont, t, estId, j){
+  const cols = t.columnas || [UI.colA, UI.colB];
+  const caja = document.createElement("div");
+  caja.className = "emparejar";
+  const izq = document.createElement("div"), der = document.createElement("div");
+  izq.innerHTML = `<p class="col-titulo">${esc(cols[0])}</p>`;
+  der.innerHTML = `<p class="col-titulo">${esc(cols[1])}</p>`;
+  t.pares.forEach((p,pi)=>{
+    const a = document.createElement("button"); a.className="par"; a.textContent=p[0]; a.dataset.i=pi; izq.appendChild(a);
+  });
+  barajar(t.pares.map((p,pi)=>[p[1],pi])).forEach(([txt,pi])=>{
+    const b = document.createElement("button"); b.className="par"; b.textContent=txt; b.dataset.i=pi; der.appendChild(b);
+  });
+  caja.append(izq,der); cont.appendChild(caja);
+  const res = marcador(); cont.appendChild(acciones(res));
+  let sel = null, unidas = 0;
+  caja.querySelectorAll(".par").forEach(b=>{
+    b.onclick = ()=>{
+      if(b.classList.contains("unida")) return;
+      const enIzq = b.parentElement===izq;
+      if(!sel){ if(!enIzq) return; sel=b; b.classList.add("activa"); return; }
+      if(enIzq){ sel.classList.remove("activa"); sel=b; b.classList.add("activa"); return; }
+      if(sel.dataset.i===b.dataset.i){
+        sel.classList.remove("activa"); sel.classList.add("unida"); b.classList.add("unida");
+        sel=null; unidas++;
+        res.textContent = UI.resParejas(unidas, t.pares.length);
+        res.className = "resultado " + (unidas===t.pares.length?"ok":"");
+        if(unidas===t.pares.length){ res.textContent=UI.resTodas; marcar(estId,j); }
+      } else {
+        b.classList.add("error"); setTimeout(()=>b.classList.remove("error"),300);
+        sel.classList.remove("activa"); sel=null;
+      }
+    };
+  });
+}
+
+/* ---------- memoria ---------- */
+function hazMemoria(cont, t, estId, j){
+  const rejilla = document.createElement("div"); rejilla.className="memoria";
+  barajar(t.pares.flatMap((p,pi)=>[[p[0],pi],[p[1],pi]])).forEach(([txt,pi])=>{
+    const b = document.createElement("button");
+    b.className="carta"; b.textContent=txt; b.dataset.i=pi;
+    rejilla.appendChild(b);
+  });
+  cont.appendChild(rejilla);
+  const res = marcador(); cont.appendChild(acciones(res));
+  let abiertas=[], unidas=0, bloqueo=false, intentos=0;
+  rejilla.querySelectorAll(".carta").forEach(c=>{
+    c.onclick = ()=>{
+      if(bloqueo || c.classList.contains("vuelta") || c.classList.contains("unida")) return;
+      c.classList.add("vuelta"); abiertas.push(c);
+      if(abiertas.length===2){
+        intentos++;
+        const [a,b] = abiertas;
+        if(a.dataset.i===b.dataset.i){
+          a.classList.add("unida"); b.classList.add("unida"); abiertas=[]; unidas++;
+          res.textContent = UI.resMemoria(unidas, t.pares.length, intentos);
+          if(unidas===t.pares.length){ res.className="resultado ok"; res.textContent=UI.resMemoriaFin(intentos); marcar(estId,j); }
+        } else {
+          bloqueo=true;
+          setTimeout(()=>{ a.classList.remove("vuelta"); b.classList.remove("vuelta"); abiertas=[]; bloqueo=false; }, 900);
+        }
+      }
+    };
+  });
+}
+
+/* ---------- ordenar ---------- */
+function hazOrdenar(cont, t, estId, j){
+  const lista = document.createElement("ol"); lista.className="ordenar-lista";
+  const piezas = document.createElement("div"); piezas.className="piezas";
+  const orden = [];
+  barajar(t.elementos.map((e,i)=>[e,i])).forEach(([txt,i])=>{
+    const b = document.createElement("button");
+    b.className="pieza"; b.textContent=txt; b.dataset.i=i;
+    b.onclick = ()=>{
+      b.disabled = true; orden.push(i);
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="n">${orden.length}</span><span>${esc(txt)}</span>`;
+      lista.appendChild(li);
+    };
+    piezas.appendChild(b);
+  });
+  cont.append(lista, piezas);
+  const res = marcador();
+  cont.appendChild(acciones(
+    boton(UI.comprobar, ()=>{
+      let bien = 0;
+      [...lista.children].forEach((li,pos)=>{
+        li.classList.remove("correcta","fallo");
+        if(orden[pos]===pos){ li.classList.add("correcta"); bien++; } else li.classList.add("fallo");
+      });
+      res.textContent = UI.resOrden(bien, t.elementos.length);
+      res.className = "resultado " + (bien===t.elementos.length?"ok":"mal");
+      if(bien===t.elementos.length) marcar(estId,j);
+    }),
+    boton(UI.reiniciar, ()=>{
+      lista.innerHTML=""; orden.length=0; res.textContent="";
+      piezas.querySelectorAll(".pieza").forEach(p=>p.disabled=false);
+    }, true), res));
+}
+
+/* ---------- escuchar ---------- */
+function hazEscuchar(cont, t, estId, j){
+  const rep = document.createElement("div"); rep.className="reproductor";
+  const aviso = document.createElement("p"); aviso.className="aviso-voz";
+  aviso.textContent = UI.sinVoz;
+  const idioma = t.lang || document.documentElement.lang || "es-ES";
+  /* Geaendert 2026-09-03: kein Umschalter mehr, sondern zwei Abspielknoepfe.
+     Der alte Umschalter wirkte erst beim naechsten Start und war doppeldeutig
+     beschriftet. "Despacio" senkt zusaetzlich nicht nur die Rate, sondern
+     spricht Satz fuer Satz mit Pause - das wirkt auch dann, wenn eine
+     Windows-Stimme den rate-Wert ignoriert. */
+  const hablar = (vel, trocear)=>{
+    if(!("speechSynthesis" in window)){ aviso.style.display="block"; return; }
+    const voces = speechSynthesis.getVoices();
+    const voz = voces.find(v=>v.lang.toLowerCase().startsWith(idioma.slice(0,2).toLowerCase()));
+    if(!voz && voces.length){ aviso.style.display="block"; }
+    speechSynthesis.cancel();
+    const partes = trocear ? (t.audio.match(/[^.;:!?]+[.;:!?]*/g) || [t.audio]) : [t.audio];
+    partes.forEach((parte,k)=>{
+      if(!parte.trim()) return;
+      const u = new SpeechSynthesisUtterance(parte.trim());
+      u.lang = idioma; u.rate = vel; if(voz) u.voice = voz;
+      speechSynthesis.speak(u);
+      if(trocear && k < partes.length-1){
+        const pausa = new SpeechSynthesisUtterance(" ");
+        pausa.lang = idioma; pausa.rate = 0.1; if(voz) pausa.voice = voz;
+        speechSynthesis.speak(pausa);
+      }
+    });
+  };
+  const bVel = boton(UI.escucharLento, ()=>hablar(0.6, true), true);
+  const texto = document.createElement("div");
+  texto.className="texto-fuente"; texto.style.display="none"; texto.textContent = t.audio;
+  rep.append(boton(UI.escuchar, ()=>hablar(0.95, false)), bVel,
+    boton(UI.parar, ()=>window.speechSynthesis && speechSynthesis.cancel(), true),
+    boton(UI.verTexto, ()=>{ texto.style.display = texto.style.display==="none"?"block":"none"; }, true));
+  cont.append(rep, aviso, texto);
+  if("speechSynthesis" in window) speechSynthesis.getVoices();
+  const sub = document.createElement("div"); cont.appendChild(sub);
+  hazQuiz(sub, t, estId, j);
+}
+
+/* ---------- clasificar ---------- */
+function hazClasificar(cont, t, estId, j){
+  let sel = null;
+  const bolsa = document.createElement("div"); bolsa.className="piezas bolsa";
+  bolsa.style.flexDirection="row"; bolsa.style.flexWrap="wrap";
+  barajar(t.elementos.map(e=>[e[0],e[1]])).forEach(([txt,cat])=>{
+    const b = document.createElement("button");
+    b.className="pieza"; b.textContent=txt; b.dataset.cat=cat;
+    b.style.flex="0 0 auto";
+    b.onclick = ()=>{
+      cont.querySelectorAll(".pieza").forEach(x=>x.classList.remove("activa-p"));
+      b.classList.add("activa-p"); sel = b;
+    };
+    bolsa.appendChild(b);
+  });
+  cont.appendChild(bolsa);
+
+  const rejilla = document.createElement("div"); rejilla.className="columnas";
+  rejilla.style.gridTemplateColumns = `repeat(${Math.min(t.categorias.length,4)},1fr)`;
+  t.categorias.forEach((c,ci)=>{
+    const col = document.createElement("div"); col.className="columna"; col.dataset.cat=ci;
+    col.innerHTML = `<p class="col-titulo">${esc(c)}</p><div class="soltar"></div>`;
+    col.onclick = ()=>{
+      if(!sel) return;
+      sel.classList.remove("activa-p");
+      col.querySelector(".soltar").appendChild(sel);
+      sel.dataset.puesto = ci;
+      sel = null;
+    };
+    rejilla.appendChild(col);
+  });
+  cont.appendChild(rejilla);
+
+  const res = marcador();
+  cont.appendChild(acciones(
+    boton(UI.comprobar, ()=>{
+      let bien=0;
+      cont.querySelectorAll(".pieza").forEach(p=>{
+        p.classList.remove("bien","mal");
+        if(p.dataset.puesto===undefined) return;
+        if(p.dataset.puesto===p.dataset.cat){ p.classList.add("bien"); bien++; }
+        else p.classList.add("mal");
+      });
+      res.textContent = UI.resColumna(bien, t.elementos.length);
+      res.className = "resultado " + (bien===t.elementos.length?"ok":"mal");
+      if(bien===t.elementos.length) marcar(estId,j);
+    }),
+    boton(UI.reiniciar, ()=>{
+      cont.querySelectorAll(".pieza").forEach(p=>{
+        p.classList.remove("bien","mal","activa-p"); delete p.dataset.puesto; bolsa.appendChild(p);
+      });
+      res.textContent=""; sel=null;
+    }, true), res));
+}
+
+/* ---------- escribir ---------- */
+function hazEscribir(cont, t, estId, j){
+  if(t.ayuda) cont.insertAdjacentHTML("beforeend", `<p class="instruccion"><strong>${UI.ayuda}:</strong> ${t.ayuda}</p>`);
+  const ta = document.createElement("textarea");
+  ta.placeholder = UI.escribeAqui;
+  ta.dataset.k = `w:${estId}:${j}`;
+  cont.appendChild(ta);
+  const sol = document.createElement("div"); sol.className="solucion"; sol.textContent = t.solucion || "";
+  if(t.solucion) cont.appendChild(acciones(boton(UI.verSolucion, ()=>sol.classList.toggle("visible"), true)));
+  cont.appendChild(sol);
+  const auto = document.createElement("div"); auto.className="autoevaluacion";
+  auto.innerHTML = `<span class="et">${UI.autoevalEt}</span>`;
+  const kAuto = `auto:${estId}:${j}`;
+  UI.autoevalNotas.forEach(txt=>{
+    const b = document.createElement("button"); b.className="nota-btn"; b.textContent=txt;
+    if(getDato(kAuto)===txt) b.classList.add("activa");
+    b.onclick = ()=>{
+      auto.querySelectorAll(".nota-btn").forEach(x=>x.classList.remove("activa"));
+      b.classList.add("activa"); setDato(kAuto, txt); marcar(estId,j);
+    };
+    auto.appendChild(b);
+  });
+  cont.appendChild(auto);
+}
+
+/* ---------- freie Station ---------- */
+function pintarLibre(cont, e){
+  const cfg = e.libreIntro || {};
+  cont.insertAdjacentHTML("beforeend", '<div class="obras-banda" style="margin-top:22px"></div>');
+  const intro = document.createElement("div");
+  intro.className = "tarea";
+  intro.innerHTML = `<div class="tarea-cab"><span class="num">${ESTACIONES.indexOf(e)+1}</span>
+      <h3>${esc(cfg.titulo||"")}</h3><span class="tipo">${esc(cfg.etiqueta||"")}</span></div>
+    <p class="instruccion">${cfg.texto||""}</p>
+    ${cfg.temas?`<div class="texto-fuente">${cfg.temas}</div>`:""}
+    ${cfg.condiciones?`<p class="instruccion">${cfg.condiciones}</p>`:""}`;
+  cont.appendChild(intro);
+
+  const caja = document.createElement("div"); caja.className="tarea";
+  (e.libreCampos||[]).forEach(([id,et,pista,grande])=>{
+    const d = document.createElement("div"); d.className="campo";
+    d.innerHTML = `<label for="libre-${id}">${esc(et)}</label><p class="pista">${esc(pista)}</p>` +
+      (grande ? `<textarea id="libre-${id}" data-k="libre:${e.id}:${id}"></textarea>`
+              : `<input type="text" id="libre-${id}" data-k="libre:${e.id}:${id}">`);
+    caja.appendChild(d);
+  });
+  if(e.libreControl){
+    const control = document.createElement("div"); control.className="campo";
+    control.innerHTML = `<label>Vor der Abgabe</label><ul class="lista-control">` +
+      e.libreControl.map((txt,ci)=>`<li><input type="checkbox" id="ck${ci}" data-k="ck:${e.id}:${ci}">
+        <label for="ck${ci}" style="font:inherit;text-transform:none;letter-spacing:0">${esc(txt)}</label></li>`).join("") +
+      `</ul>`;
+    caja.appendChild(control);
+  }
+  const res = marcador();
+  caja.appendChild(acciones(
+    boton(UI.libreEntregar, ()=>{
+      const tt = $("#libre-titulo"), ss = $("#libre-sol");
+      if((tt && !tt.value.trim()) || (ss && !ss.value.trim())){
+        res.textContent = UI.libreFalta; res.className="resultado mal"; return;
+      }
+      res.textContent = UI.libreOk; res.className="resultado ok";
+      marcar(e.id,0);
+    }),
+    boton(UI.libreImprimir, ()=>{
+      document.body.classList.add("imprimir-libre");
+      window.print();
+      setTimeout(()=>document.body.classList.remove("imprimir-libre"),600);
+    }, true), res));
+  cont.appendChild(caja);
+}
+
+/* ---------- Abschlussprodukt ---------- */
+let productoCerrado = false;
+
+function pintarProducto(){
+  const P = PRODUCTO;
+
+  const mapa = $("#mapa-mental");
+  if(mapa){
+    P.casillas.forEach(([t,p],ci)=>{
+      const d = document.createElement("div"); d.className="casilla-mapa";
+      d.innerHTML = `<h4>${esc(t)}</h4>` + Array.from({length:P.camposPorCasilla},(_,n)=>
+        `<input type="text" class="mapa-in" data-c="${ci}" data-k="pm:${ci}:${n}" placeholder="${esc(n===0?p:"…")}">`).join("");
+      mapa.appendChild(d);
+    });
+    const totalMapa = P.casillas.length * P.camposPorCasilla;
+    mapa.addEventListener("input", ()=>{
+      const llenos = [...mapa.querySelectorAll(".mapa-in")].filter(i=>i.value.trim()).length;
+      const r = $("#res-mapa");
+      if(!r) return;
+      r.textContent = UI.resMapa(llenos, totalMapa);
+      r.className = "resultado " + (llenos===totalMapa?"ok":"");
+    });
+  }
+
+  const cuerpo = $("#cuerpo-programa");
+  if(cuerpo){
+    const cab = $("#cab-programa");
+    if(cab) P.columnas.forEach(c=>{ const th=document.createElement("th"); th.textContent=c; cab.appendChild(th); });
+    P.franjas.forEach((f,fi)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(f)}</td>` + P.columnas.map((_,d)=>`<td><input type="text" class="prog-in" data-d="${d}" data-k="pp:${fi}:${d}"></td>`).join("");
+      cuerpo.appendChild(tr);
+    });
+  }
+
+  const tabla = $("#tabla-presupuesto");
+  if(tabla){
+    P.gastos.forEach(([et,val],gi)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(et)}</td><td><input type="number" min="0" step="0.5" class="gasto" data-g="${gi}" data-k="pg:${gi}" ${val!==null?`value="${val}"`:""} placeholder="0"> ${P.moneda}</td>`;
+      tabla.appendChild(tr);
+    });
+    const suma = document.createElement("tr");
+    suma.className = "suma";
+    suma.innerHTML = `<td>${UI.total}</td><td id="suma-total">0,00 ${P.moneda}</td>`;
+    tabla.appendChild(suma);
+    tabla.addEventListener("input", calcularSuma);
+    calcularSuma();
+  }
+
+  const btn = $("#btn-cerrar-propuesta");
+  if(btn) btn.onclick = ()=>{
+    const mapaOk = [...document.querySelectorAll(".mapa-in")].filter(i=>i.value.trim()).length;
+    const progOk = [...document.querySelectorAll(".prog-in")].filter(i=>i.value.trim()).length;
+    const texto = $("#consejo-final") ? $("#consejo-final").value.trim() : "";
+    const r = $("#res-propuesta");
+    const falta = [];
+    if(P.minMapa     && mapaOk < P.minMapa)      falta.push(P.etMapa);
+    if(P.minPrograma && progOk < P.minPrograma)  falta.push(P.etPrograma);
+    if(P.minTexto    && texto.length < P.minTexto) falta.push(P.etTexto);
+    if(falta.length){ r.textContent = UI.falta(falta); r.className="resultado mal"; return; }
+    r.textContent = UI.productoCerrado; r.className="resultado ok";
+    productoCerrado = true; guardarEstado(); pintarBillete();
+  };
+}
+
+function fmt(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function calcularSuma(){
+  const P = PRODUCTO;
+  let t = 0;
+  document.querySelectorAll(".gasto").forEach(i=> t += parseFloat(i.value) || 0);
+  const st = $("#suma-total");
+  if(st) st.textContent = fmt(t) + " " + P.moneda;
+  const a = $("#aviso-dinero");
+  if(!a) return;
+  if(!P.presupuestoMax || t === 0){ a.textContent = ""; return; }
+  const resto = P.presupuestoMax - t;
+  if(resto >= 0){ a.textContent = P.msgResto(fmt(resto) + " " + P.moneda); a.style.color = "var(--ok)"; }
+  else { a.textContent = P.msgFaltan(fmt(Math.abs(resto)) + " " + P.moneda); a.style.color = "var(--mal)"; }
+}
+
+/* ---------- Laufzettel ---------- */
+function pintarBillete(){
+  const c = $("#filas-billete");
+  if(!c) return;
+  c.innerHTML = "";
+  ESTACIONES.forEach((e,i)=>{
+    const st = estado[e.id];
+    const completa = st.hechas.size>=st.total;
+    const err = Array.from({length:st.total},(_,j)=>(getDato(`err:${e.id}:${j}`)||"").trim()).filter(Boolean);
+    const d = document.createElement("div");
+    d.className = "fila-billete";
+    d.innerHTML = `<span class="est"><span class="punto ${completa?"lleno":""}" style="--c:${e.color}"></span>
+        <span>${i+1}. ${esc(e.nombre)}${err.length?` <em style="color:#44586F">— ${esc(err.join("; "))}</em>`:""}</span></span>
+      <span class="sello">${completa ? UI.estacionOk : st.hechas.size+"/"+st.total}</span>`;
+    c.appendChild(d);
+  });
+  if(hayProducto){
+    const prop = document.createElement("div");
+    prop.className = "fila-billete";
+    prop.innerHTML = `<span class="est"><span class="punto ${productoCerrado?"lleno":""}" style="--c:var(--tinta)"></span>
+        <span>${UI.filaProducto}</span></span>
+      <span class="sello">${productoCerrado ? "✓ "+UI.productoOk : UI.productoNo}</span>`;
+    c.appendChild(prop);
+  }
+  const hechas = ESTACIONES.reduce((s,e)=>s+estado[e.id].hechas.size,0);
+  const tot = document.createElement("div");
+  tot.className = "fila-billete";
+  tot.style.borderBottom = "none";
+  tot.style.marginTop = "8px";
+  tot.innerHTML = `<strong>${UI.total}</strong><span class="sello"><strong>${UI.progreso(hechas, TOTAL_TAREAS)}</strong></span>`;
+  c.appendChild(tot);
+}
+const btnReiniciar = $("#btn-reiniciar-todo");
+if(btnReiniciar) btnReiniciar.onclick = ()=>{
+  if(!confirm(ALMACEN.msgReiniciar)) return;
+  try{ localStorage.removeItem(ALMACEN.clave); }catch(e){}
+  location.reload();
+};
+
+const fecha = $("#fecha-billete");
+if(fecha) fecha.textContent = new Date().toLocaleDateString();
+
+cargarAlmacen();
+restaurarEstado();
+pintarPlano();
+if(hayProducto) pintarProducto();
+restaurarCampos(document);
+const primerMapa = document.querySelector(".mapa-in");
+if(primerMapa) primerMapa.dispatchEvent(new Event("input",{bubbles:true}));
+if($("#tabla-presupuesto")) calcularSuma();
+pintarBillete();
+if(!ALMACEN.activo) mostrarEstadoAlmacen(ALMACEN.msgAus,true);
+</script>
+</body>
+</html>
